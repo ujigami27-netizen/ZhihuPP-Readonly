@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.github.zly2006.zhihu.data.SegmentInfoMeta
 import com.github.zly2006.zhihu.navigation.SegmentCommentHolder
 import com.github.zly2006.zhihu.platform.rememberPlainTextClipboard
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.util.SegmentHighlightSpan
 import com.github.zly2006.zhihu.util.json
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -322,18 +323,20 @@ private fun SegmentActionSheet(
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    AppFilledTonalButton(
-                        onClick = onLikeClick,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            imageVector = if (highlight.meta.isLike) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                            contentDescription = null,
-                        )
-                        Text(
-                            text = highlight.meta.likeCount.toString(),
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
+                    if (!ReadOnlyPolicy.ENABLED) {
+                        AppFilledTonalButton(
+                            onClick = onLikeClick,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = if (highlight.meta.isLike) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                contentDescription = null,
+                            )
+                            Text(
+                                text = highlight.meta.likeCount.toString(),
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
                     }
                     AppFilledTonalButton(
                         onClick = onCommentClick,

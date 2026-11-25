@@ -24,6 +24,7 @@ import android.util.Log
 import androidx.core.content.FileProvider
 import com.github.zly2006.zhihu.data.ZhihuJson.json
 import com.github.zly2006.zhihu.platform.androidSettingsStore
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.viewmodel.AIGC_VOTE_SERVER_URL_KEY
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
@@ -111,7 +112,7 @@ object CrashReporter {
     }
 
     suspend fun uploadPendingCrashReports(context: Context): Int = withContext(Dispatchers.IO) {
-        if (!isEnabled(context)) return@withContext 0
+        if (ReadOnlyPolicy.ENABLED || !isEnabled(context)) return@withContext 0
         val files = pendingCrashReports(context)
         if (files.isEmpty()) return@withContext 0
         val settings = androidSettingsStore(context)

@@ -71,6 +71,7 @@ import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
 import com.github.zly2006.zhihu.reading.loadReadingPlaybackSpeed
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.theme.LocalUiStyle
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.theme.UiStyle
@@ -232,6 +233,7 @@ fun ArticleActionsMenu(
     @Composable
     fun Content() {
         if (
+            !ReadOnlyPolicy.ENABLED &&
             article.type == ArticleType.Answer &&
             accounts.session.login &&
             viewModel.authorId.isNotBlank() &&
@@ -408,14 +410,16 @@ fun ArticleActionsMenu(
         )
 
         Spacer(modifier = Modifier.height(12.dp))
-        MenuActionButton(
-            icon = Icons.Filled.Flag,
-            text = "标记疑似 AIGC",
-            onClick = {
-                onDismissRequest()
-                onAigcFlagRequest()
-            },
-        )
+        if (!ReadOnlyPolicy.ENABLED) {
+            MenuActionButton(
+                icon = Icons.Filled.Flag,
+                text = "标记疑似 AIGC",
+                onClick = {
+                    onDismissRequest()
+                    onAigcFlagRequest()
+                },
+            )
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
         MenuActionButton(

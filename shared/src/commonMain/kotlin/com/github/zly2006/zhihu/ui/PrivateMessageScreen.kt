@@ -83,6 +83,7 @@ import com.github.zly2006.zhihu.navigation.resolveContent
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppOutlinedTextField
@@ -167,55 +168,57 @@ fun PrivateMessageScreen(destination: Notification.Message) {
             )
         },
         bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 2.dp,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .imePadding()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            if (!ReadOnlyPolicy.ENABLED) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 2.dp,
                 ) {
-                    AppOutlinedTextField(
-                        value = draft,
-                        onValueChange = { draft = it },
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .testTag("private_message_input"),
-                        placeholder = { Text("发私信") },
-                        enabled = !viewModel.isSending,
-                        maxLines = 4,
-                        shape = RoundedCornerShape(12.dp),
-                    )
-                    AppIconButton(onClick = {}, enabled = false) {
-                        Icon(
-                            Icons.Outlined.SentimentSatisfied,
-                            contentDescription = "表情（暂不可用）",
-                            tint = MaterialTheme.colorScheme.outline,
-                        )
-                    }
-                    AppIconButton(
-                        onClick = {
-                            val content = draft
-                            coroutineScope.launch {
-                                if (viewModel.sendMessage(content, environment)) {
-                                    draft = ""
-                                    listState.requestScrollToItem(0)
-                                } else {
-                                    userMessages.showMessage(viewModel.errorMessage ?: "发送失败")
-                                }
-                            }
-                        },
-                        enabled = draft.isNotBlank() && !viewModel.isSending,
-                        modifier = Modifier.testTag("private_message_send"),
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .imePadding()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.Send,
-                            contentDescription = "发送",
+                        AppOutlinedTextField(
+                            value = draft,
+                            onValueChange = { draft = it },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("private_message_input"),
+                            placeholder = { Text("发私信") },
+                            enabled = !viewModel.isSending,
+                            maxLines = 4,
+                            shape = RoundedCornerShape(12.dp),
                         )
+                        AppIconButton(onClick = {}, enabled = false) {
+                            Icon(
+                                Icons.Outlined.SentimentSatisfied,
+                                contentDescription = "表情（暂不可用）",
+                                tint = MaterialTheme.colorScheme.outline,
+                            )
+                        }
+                        AppIconButton(
+                            onClick = {
+                                val content = draft
+                                coroutineScope.launch {
+                                    if (viewModel.sendMessage(content, environment)) {
+                                        draft = ""
+                                        listState.requestScrollToItem(0)
+                                    } else {
+                                        userMessages.showMessage(viewModel.errorMessage ?: "发送失败")
+                                    }
+                                }
+                            },
+                            enabled = draft.isNotBlank() && !viewModel.isSending,
+                            modifier = Modifier.testTag("private_message_send"),
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.Send,
+                                contentDescription = "发送",
+                            )
+                        }
                     }
                 }
             }

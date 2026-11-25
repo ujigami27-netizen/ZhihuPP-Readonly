@@ -66,7 +66,7 @@ android {
             dimension = "version"
             isDefault = true
             buildConfigField("boolean", "IS_LITE", "true")
-            applicationIdSuffix = ".lite"
+            applicationIdSuffix = ".lite.readonly"
 //            versionNameSuffix = "-lite"
         }
     }

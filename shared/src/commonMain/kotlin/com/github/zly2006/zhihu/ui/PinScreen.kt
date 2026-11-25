@@ -93,6 +93,7 @@ import com.github.zly2006.zhihu.reading.loadReadingPlaybackSpeed
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
 import com.github.zly2006.zhihu.reading.toReadingQueueItem
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.components.AppCard
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalButton
@@ -745,7 +746,7 @@ private fun PinContent(
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             AppFilledTonalButton(
-                onClick = onLikeClick,
+                onClick = if (ReadOnlyPolicy.ENABLED) onSocialCreditClick else onLikeClick,
                 modifier = Modifier.testTag(PIN_SCREEN_LIKE_BUTTON_TAG),
             ) {
                 Icon(
@@ -850,7 +851,7 @@ private fun PinPollCard(
                 } else {
                     AppFilledTonalButton(
                         onClick = { onPollVote(poll.id, option.id) },
-                        enabled = votingOptionId == null,
+                        enabled = !ReadOnlyPolicy.ENABLED && votingOptionId == null,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag(pinScreenPollOptionTag(option.id)),

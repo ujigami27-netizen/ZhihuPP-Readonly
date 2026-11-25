@@ -155,6 +155,7 @@ import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.ReadingCommentOrder
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.saveReadingPreferences
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
@@ -845,7 +846,7 @@ fun CommentScreen(
                                             }
                                         },
                                         onChildCommentClick = onChildCommentClick,
-                                        onDelete = if (allowDelete && commentItem.item.canDelete) {
+                                        onDelete = if (!ReadOnlyPolicy.ENABLED && allowDelete && commentItem.item.canDelete) {
                                             {
                                                 commentPendingDeletion = commentItem
                                                 deleteCommentError = null
@@ -888,7 +889,7 @@ fun CommentScreen(
                                                             }
                                                         },
                                                         onChildCommentClick = onChildCommentClick,
-                                                        onDelete = if (childComment.canDelete) {
+                                                        onDelete = if (!ReadOnlyPolicy.ENABLED && childComment.canDelete) {
                                                             {
                                                                 commentPendingDeletion = childCommentItem
                                                                 deleteCommentError = null
@@ -1057,14 +1058,18 @@ fun CommentScreen(
                                     val commentItem = viewModel.createCommentItem(dto, article = rootContent)
                                     SwipeToReplyContainer(
                                         modifier = Modifier.testTag("comment_row_${dto.id}"),
-                                        onReply = {
-                                            if (activeCommentItem == null) {
-                                                if (commentItem.clickTarget != null) {
-                                                    onChildCommentClick(commentItem)
+                                        onReply = if (ReadOnlyPolicy.ENABLED && activeCommentItem != null) {
+                                            null
+                                        } else {
+                                            {
+                                                if (activeCommentItem == null) {
+                                                    if (commentItem.clickTarget != null) {
+                                                        onChildCommentClick(commentItem)
+                                                    }
+                                                } else {
+                                                    // 滑动回复时设置回复目标。
+                                                    replyToComment = commentItem
                                                 }
-                                            } else {
-                                                // 滑动回复时设置回复目标。
-                                                replyToComment = commentItem
                                             }
                                         },
                                     ) {
@@ -1113,7 +1118,7 @@ fun CommentScreen(
                 }
 
                 // 作者关闭评论后没有可发送的内容，不再保留输入栏。
-                if (viewModel.commentClosedMessage != null) return@Column
+                if (ReadOnlyPolicy.ENABLED || viewModel.commentClosedMessage != null) return@Column
                 Surface(
                     tonalElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth(),
@@ -1717,7 +1722,7 @@ private fun CommentItem(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .testTag("comment_like_button_${commentData.id}")
-                    .clickable(enabled = !isLikeLoading) { toggleLike() },
+                    .clickable(enabled = !ReadOnlyPolicy.ENABLED && !isLikeLoading) { toggleLike() },
             ) {
                 Spacer(modifier = Modifier.width(4.dp))
                 Icon(

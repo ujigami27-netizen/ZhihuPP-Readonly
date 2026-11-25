@@ -1,0 +1,57 @@
+name: Sync Upstream Zhihu++
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每周一北京时间 09:00 自动检查上游更新
+    - cron: '0 1 * * 1'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-upstream:
+    name: Sync zly2006/zhihu-plus-plus master
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream and update upstream-master branch
+        id: fetch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/zly2006/zhihu-plus-plus.git || git remote set-url upstream https://github.com/zly2006/zhihu-plus-plus.git
+          git fetch upstream master
+
+          UPSTREAM_SHA="$(git rev-parse upstream/master)"
+          LOCAL_BASE="$(git merge-base HEAD upstream/master || true)"
+          echo "upstream_sha=$UPSTREAM_SHA" >> "$GITHUB_OUTPUT"
+
+          if [ "$UPSTREAM_SHA" = "$LOCAL_BASE" ]; then
+            echo "has_updates=false" >> "$GITHUB_OUTPUT"
+            echo "Already up to date with upstream master ($UPSTREAM_SHA)."
+            exit 0
+          fi
+
+          echo "has_updates=true" >> "$GITHUB_OUTPUT"
+          git push origin "upstream/master:refs/heads/upstream-master" --force
+
+      - name: Create or update upstream sync PR
+        if: steps.fetch.outputs.has_updates == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EXISTING_PR="$(gh pr list --base master --head upstream-master --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$EXISTING_PR" ]; then
+            gh pr create \
+              --base master \
+              --head upstream-master \
+              --title "chore: sync upstream zly2006/zhihu-plus-plus" \
+              --body "自动同步上游 \`zly2006/zhihu-plus-plus@master\` 最新提交 (\`${{ steps.fetch.outputs.upstream_sha }}\`)。请检查只读改动无冲突且 CI 通过后合并。"
+          else
+            echo "Upstream sync PR #$EXISTING_PR already open and updated."
+          fi

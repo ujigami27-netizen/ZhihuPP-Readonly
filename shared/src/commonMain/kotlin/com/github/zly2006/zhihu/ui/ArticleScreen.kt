@@ -119,6 +119,7 @@ import com.github.zly2006.zhihu.platform.isArticleHtmlExportSupported
 import com.github.zly2006.zhihu.platform.isArticleImageExportSupported
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.theme.LocalUiStyle
 import com.github.zly2006.zhihu.theme.UiStyle
 import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
@@ -365,7 +366,7 @@ fun ArticleScreen(
         when (action) {
             AnswerDoubleTapAction.None -> Unit
             AnswerDoubleTapAction.Ask -> showDoubleTapActionDialog = true
-            AnswerDoubleTapAction.VoteUp -> upVoteFromDoubleTap()
+            AnswerDoubleTapAction.VoteUp -> if (!ReadOnlyPolicy.ENABLED) upVoteFromDoubleTap()
             AnswerDoubleTapAction.OpenComments -> {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
                 showComments = true
@@ -658,10 +659,17 @@ fun ArticleScreen(
                                 LiquidToolbar(modifier = Modifier.fillMaxWidth()) {
                                     AppTextButton(
                                         onClick = {
-                                            viewModel.toggleVoteUp(
-                                                environment,
-                                                if (viewModel.voteUpState == VoteUpState.Up) VoteUpState.Neutral else VoteUpState.Up,
-                                            )
+                                            if (ReadOnlyPolicy.ENABLED) {
+                                                if (article.type == ArticleType.Answer) {
+                                                    showVoters = true
+                                                    viewModel.loadMoreVoters(environment, reset = viewModel.voters.isEmpty())
+                                                }
+                                            } else {
+                                                viewModel.toggleVoteUp(
+                                                    environment,
+                                                    if (viewModel.voteUpState == VoteUpState.Up) VoteUpState.Neutral else VoteUpState.Up,
+                                                )
+                                            }
                                         },
                                         modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(horizontal = 4.dp),
@@ -681,23 +689,25 @@ fun ArticleScreen(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
-                                    AppIconButton(
-                                        onClick = {
-                                            viewModel.toggleVoteUp(
-                                                environment,
-                                                if (viewModel.voteUpState == VoteUpState.Down) VoteUpState.Neutral else VoteUpState.Down,
-                                            )
-                                        },
-                                    ) {
-                                        Icon(
-                                            painterResource(Res.drawable.ic_vote_down_24dp),
-                                            "反对",
-                                            tint = if (viewModel.voteUpState == VoteUpState.Down) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurface
+                                    if (!ReadOnlyPolicy.ENABLED) {
+                                        AppIconButton(
+                                            onClick = {
+                                                viewModel.toggleVoteUp(
+                                                    environment,
+                                                    if (viewModel.voteUpState == VoteUpState.Down) VoteUpState.Neutral else VoteUpState.Down,
+                                                )
                                             },
-                                        )
+                                        ) {
+                                            Icon(
+                                                painterResource(Res.drawable.ic_vote_down_24dp),
+                                                "反对",
+                                                tint = if (viewModel.voteUpState == VoteUpState.Down) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurface
+                                                },
+                                            )
+                                        }
                                     }
                                     AppIconButton(onClick = { showCollectionDialog = true }) {
                                         Icon(
@@ -772,57 +782,77 @@ fun ArticleScreen(
                                         ),
                                     horizontalArrangement = Arrangement.Start,
                                 ) {
-                                    when (viewModel.voteUpState) {
-                                        VoteUpState.Neutral -> {
-                                            AppButton(
-                                                onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Up) },
-                                                colors = voteUpNeutralButtonColors(),
-                                                shape = RectangleShape,
-                                                contentPadding = PaddingValues(horizontal = 0.dp),
-                                            ) {
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(text = viewModel.voteUpCount.toString())
-                                            }
-                                            AppButton(
-                                                onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Down) },
-                                                colors = voteUpNeutralButtonColors(),
-                                                shape = RectangleShape,
-                                                modifier = Modifier.height(ButtonDefaults.MinHeight).width(ButtonDefaults.MinHeight),
-                                                contentPadding = PaddingValues(horizontal = 0.dp),
-                                            ) {
-                                                Icon(painterResource(Res.drawable.ic_vote_down_24dp), "反对")
-                                            }
+                                    if (ReadOnlyPolicy.ENABLED) {
+                                        AppButton(
+                                            onClick = {
+                                                if (article.type == ArticleType.Answer) {
+                                                    showVoters = true
+                                                    viewModel.loadMoreVoters(environment, reset = viewModel.voters.isEmpty())
+                                                }
+                                            },
+                                            colors = voteUpNeutralButtonColors(),
+                                            shape = RectangleShape,
+                                            contentPadding = PaddingValues(horizontal = 0.dp),
+                                        ) {
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同数")
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(text = viewModel.voteUpCount.toString())
+                                            Spacer(modifier = Modifier.width(10.dp))
                                         }
-
-                                        VoteUpState.Up -> {
-                                            AppButton(
-                                                onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
-                                                colors = voteUpActiveButtonColors(),
-                                                shape = RectangleShape,
-                                                contentPadding = PaddingValues(horizontal = 0.dp),
-                                            ) {
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(text = viewModel.voteUpCount.toString())
-                                                Spacer(modifier = Modifier.width(8.dp))
+                                    } else {
+                                        when (viewModel.voteUpState) {
+                                            VoteUpState.Neutral -> {
+                                                AppButton(
+                                                    onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Up) },
+                                                    colors = voteUpNeutralButtonColors(),
+                                                    shape = RectangleShape,
+                                                    contentPadding = PaddingValues(horizontal = 0.dp),
+                                                ) {
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(text = viewModel.voteUpCount.toString())
+                                                }
+                                                AppButton(
+                                                    onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Down) },
+                                                    colors = voteUpNeutralButtonColors(),
+                                                    shape = RectangleShape,
+                                                    modifier = Modifier.height(ButtonDefaults.MinHeight).width(ButtonDefaults.MinHeight),
+                                                    contentPadding = PaddingValues(horizontal = 0.dp),
+                                                ) {
+                                                    Icon(painterResource(Res.drawable.ic_vote_down_24dp), "反对")
+                                                }
                                             }
-                                        }
 
-                                        VoteUpState.Down -> {
-                                            AppButton(
-                                                onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
-                                                colors = voteUpActiveButtonColors(),
-                                                shape = RectangleShape,
-                                                modifier = Modifier.height(ButtonDefaults.MinHeight),
-                                                contentPadding = PaddingValues(horizontal = 0.dp),
-                                            ) {
-                                                Icon(painterResource(Res.drawable.ic_vote_down_24dp), "反对")
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text("反对")
-                                                Spacer(modifier = Modifier.width(8.dp))
+                                            VoteUpState.Up -> {
+                                                AppButton(
+                                                    onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
+                                                    colors = voteUpActiveButtonColors(),
+                                                    shape = RectangleShape,
+                                                    contentPadding = PaddingValues(horizontal = 0.dp),
+                                                ) {
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(text = viewModel.voteUpCount.toString())
+                                                    Spacer(modifier = Modifier.width(8.dp))
+                                                }
+                                            }
+
+                                            VoteUpState.Down -> {
+                                                AppButton(
+                                                    onClick = { viewModel.toggleVoteUp(environment, VoteUpState.Neutral) },
+                                                    colors = voteUpActiveButtonColors(),
+                                                    shape = RectangleShape,
+                                                    modifier = Modifier.height(ButtonDefaults.MinHeight),
+                                                    contentPadding = PaddingValues(horizontal = 0.dp),
+                                                ) {
+                                                    Icon(painterResource(Res.drawable.ic_vote_down_24dp), "反对")
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text("反对")
+                                                    Spacer(modifier = Modifier.width(8.dp))
+                                                }
                                             }
                                         }
                                     }
@@ -878,7 +908,9 @@ fun ArticleScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     AnimatedVisibility(
-                                        visible = viewModel.voteUpState == VoteUpState.Neutral || viewModel.voteUpState == VoteUpState.Up,
+                                        visible = ReadOnlyPolicy.ENABLED ||
+                                            viewModel.voteUpState == VoteUpState.Neutral ||
+                                            viewModel.voteUpState == VoteUpState.Up,
                                     ) {
                                         val upBgColor by animateColorAsState(
                                             targetValue = if (viewModel.voteUpState == VoteUpState.Up) voteUpNeutralContentDuo3() else MaterialTheme.colorScheme.surfaceContainer,
@@ -891,10 +923,17 @@ fun ArticleScreen(
                                                 .clip(RoundedCornerShape(50))
                                                 .background(upBgColor)
                                                 .clickable {
-                                                    viewModel.toggleVoteUp(
-                                                        environment,
-                                                        if (viewModel.voteUpState == VoteUpState.Up) VoteUpState.Neutral else VoteUpState.Up,
-                                                    )
+                                                    if (ReadOnlyPolicy.ENABLED) {
+                                                        if (article.type == ArticleType.Answer) {
+                                                            showVoters = true
+                                                            viewModel.loadMoreVoters(environment, reset = viewModel.voters.isEmpty())
+                                                        }
+                                                    } else {
+                                                        viewModel.toggleVoteUp(
+                                                            environment,
+                                                            if (viewModel.voteUpState == VoteUpState.Up) VoteUpState.Neutral else VoteUpState.Up,
+                                                        )
+                                                    }
                                                 }.padding(6.dp, 8.dp, 12.dp, 8.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
@@ -918,7 +957,8 @@ fun ArticleScreen(
                                     }
 
                                     AnimatedVisibility(
-                                        visible = viewModel.voteUpState == VoteUpState.Neutral || viewModel.voteUpState == VoteUpState.Down,
+                                        visible = !ReadOnlyPolicy.ENABLED &&
+                                            (viewModel.voteUpState == VoteUpState.Neutral || viewModel.voteUpState == VoteUpState.Down),
                                     ) {
                                         val downBgColor by animateColorAsState(
                                             targetValue = if (viewModel.voteUpState == VoteUpState.Down) voteUpNeutralContentDuo3() else MaterialTheme.colorScheme.surfaceContainer,
@@ -1548,16 +1588,18 @@ fun ArticleScreen(
                 ) {
                     Text("设为无操作")
                 }
-                AppButton(
-                    onClick = {
-                        showDoubleTapActionDialog = false
-                        saveAnswerDoubleTapAction(AnswerDoubleTapAction.VoteUp)
-                        upVoteFromDoubleTap()
-                        userMessages.showMessage("已将双击回答动作设为：${AnswerDoubleTapAction.VoteUp.label}")
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("设为点赞")
+                if (!ReadOnlyPolicy.ENABLED) {
+                    AppButton(
+                        onClick = {
+                            showDoubleTapActionDialog = false
+                            saveAnswerDoubleTapAction(AnswerDoubleTapAction.VoteUp)
+                            upVoteFromDoubleTap()
+                            userMessages.showMessage("已将双击回答动作设为：${AnswerDoubleTapAction.VoteUp.label}")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("设为点赞")
+                    }
                 }
                 AppButton(
                     onClick = {

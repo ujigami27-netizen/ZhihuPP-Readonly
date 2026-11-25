@@ -59,6 +59,7 @@ import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.notification.NotificationSettingsStore
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.platform.androidUserMessageSink
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.AndroidArticleNavigationHandoff
 import com.github.zly2006.zhihu.util.HttpStatusException
 import com.github.zly2006.zhihu.util.ResolvedCollectionHtmlExportItem
@@ -162,7 +163,7 @@ open class SharedAndroidPaginationEnvironment(
     }
 
     override fun isAigcVoteEnabled(): Boolean =
-        settingsStore.getBoolean(AIGC_MARKING_ENABLED_PREFERENCE_KEY, false)
+        !ReadOnlyPolicy.ENABLED && settingsStore.getBoolean(AIGC_MARKING_ENABLED_PREFERENCE_KEY, false)
 
     override fun aigcVoteHttpClient(): HttpClient = aigcVoteClient.value
 

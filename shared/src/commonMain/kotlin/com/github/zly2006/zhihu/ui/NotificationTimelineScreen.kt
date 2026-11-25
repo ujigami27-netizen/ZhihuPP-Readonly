@@ -61,6 +61,7 @@ import com.github.zly2006.zhihu.navigation.WriteAnswer
 import com.github.zly2006.zhihu.navigation.resolveContent
 import com.github.zly2006.zhihu.notification.rememberNotificationSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppCenterAlignedTopAppBar
 import com.github.zly2006.zhihu.ui.components.AppIconButton
@@ -181,6 +182,8 @@ fun NotificationTimelineScreen(
                                 ?.let(::resolveContent)
                             if (destination != null) {
                                 navigator.onNavigate(destination)
+                            } else if (ReadOnlyPolicy.ENABLED) {
+                                userMessages.showShortMessage("只读模式已禁用写回答")
                             } else {
                                 target?.id?.toLongOrNull()?.let { questionId ->
                                     navigator.onNavigate(

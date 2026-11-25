@@ -103,6 +103,7 @@ import com.github.zly2006.zhihu.util.raiseForStatus
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.ZhihuApiEnvironment
 import com.github.zly2006.zhihu.viewmodel.rememberPaginationEnvironment
+import com.github.zly2006/zhihu.readonly.ReadOnlyPolicy
 import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -637,13 +638,15 @@ private fun TopicHeader(
                     Text(if (detail?.isFollowing == true) "已关注" else "关注话题", maxLines = 1)
                 }
             }
-            AppFilledTonalButton(
-                onClick = onWritePin,
-                enabled = detail?.topicId != null,
-                modifier = Modifier.weight(2f).testTag(TOPIC_WRITE_PIN_BUTTON_TAG),
-                colors = ButtonDefaults.filledTonalButtonColors(),
-            ) {
-                Text("发想法", maxLines = 1)
+            if (!ReadOnlyPolicy.ENABLED) {
+                AppFilledTonalButton(
+                    onClick = onWritePin,
+                    enabled = detail?.topicId != null,
+                    modifier = Modifier.weight(2f).testTag(TOPIC_WRITE_PIN_BUTTON_TAG),
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                ) {
+                    Text("发想法", maxLines = 1)
+                }
             }
         }
     }

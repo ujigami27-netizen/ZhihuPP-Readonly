@@ -26,6 +26,7 @@ import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.withListPreview
+import com.github.zly2006.zhihu.readonly.installReadOnlyGuard
 import com.github.zly2006.zhihu.util.jsonObject
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -82,6 +83,7 @@ fun <T : HttpClientEngineConfig> HttpClientConfig<T>.installZhihuCommonClientCon
     install(UserAgent) {
         agent = userAgent
     }
+    installReadOnlyGuard()
 }
 
 suspend fun fetchVerifiedZhihuAccount(client: HttpClient): JsonObject? {

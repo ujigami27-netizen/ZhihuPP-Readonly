@@ -97,6 +97,7 @@ import com.github.zly2006.zhihu.platform.isPageTurnSupported
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.theme.ThemeManager
 import com.github.zly2006.zhihu.theme.ThemeMode
 import com.github.zly2006.zhihu.theme.UI_STYLE_PREFERENCE_KEY
@@ -1203,7 +1204,9 @@ fun AppearanceSettingsScreen(
                                 expanded = answerDoubleTapExpanded,
                                 onDismissRequest = { answerDoubleTapExpanded = false },
                             ) {
-                                AnswerDoubleTapAction.entries.forEach { action ->
+                                AnswerDoubleTapAction.entries
+                                    .filterNot { ReadOnlyPolicy.ENABLED && it == AnswerDoubleTapAction.VoteUp }
+                                    .forEach { action ->
                                     AppDropdownMenuItem(
                                         text = { Text(action.label) },
                                         onClick = {

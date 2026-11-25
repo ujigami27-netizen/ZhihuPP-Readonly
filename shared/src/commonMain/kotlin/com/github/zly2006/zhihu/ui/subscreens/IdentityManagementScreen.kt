@@ -72,6 +72,7 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppCheckbox
 import com.github.zly2006.zhihu.ui.components.AppCircularProgressIndicator
@@ -354,7 +355,7 @@ fun IdentityManagementScreen() {
                             title = { Text("创建新账号") },
                             icon = { Icon(Icons.Default.Add, null) },
                             modifier = Modifier.testTag(IDENTITY_MANAGEMENT_CREATE_TAG),
-                            enabled = state.canCreateSubAccount && !state.busy,
+                            enabled = !ReadOnlyPolicy.ENABLED && state.canCreateSubAccount && !state.busy,
                             endAction = {
                                 if (state.creating) {
                                     AppCircularProgressIndicator(Modifier.size(20.dp))

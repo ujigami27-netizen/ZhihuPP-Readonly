@@ -103,6 +103,7 @@ import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.platform.rememberZhihuWebUrlOpener
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppFilledTonalButton
 import com.github.zly2006.zhihu.ui.components.AppFilterChip
@@ -790,18 +791,20 @@ private fun QuestionPrimaryActions(
     onWriteAnswerClick: () -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        AppButton(
-            onClick = onWriteAnswerClick,
-            modifier = Modifier.weight(1f).testTag(QUESTION_WRITE_ANSWER_BUTTON_TAG),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-        ) {
-            Icon(Icons.Filled.Edit, contentDescription = "写回答")
-            Spacer(Modifier.width(8.dp))
-            Text("写回答")
+        if (!ReadOnlyPolicy.ENABLED) {
+            AppButton(
+                onClick = onWriteAnswerClick,
+                modifier = Modifier.weight(1f).testTag(QUESTION_WRITE_ANSWER_BUTTON_TAG),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+            ) {
+                Icon(Icons.Filled.Edit, contentDescription = "写回答")
+                Spacer(Modifier.width(8.dp))
+                Text("写回答")
+            }
         }
         AppFilledTonalButton(
             onClick = onFollowClick,
