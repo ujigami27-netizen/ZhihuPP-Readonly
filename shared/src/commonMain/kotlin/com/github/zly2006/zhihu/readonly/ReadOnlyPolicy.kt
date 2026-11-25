@@ -69,10 +69,7 @@ object ReadOnlyPolicy {
     }
 
     private fun isAuthRequest(method: HttpMethod, host: String, path: String): Boolean = when (host) {
-        "www.zhihu.com" -> method == HttpMethod.Post && (
-            path == "/udid" ||
-                path == "/api/v3/account/api/login/qrcode"
-            )
+        "www.zhihu.com" -> method == HttpMethod.Post && (path == "/udid" || path == "/api/v3/account/api/login/qrcode")
         "api.zhihu.com" -> when (path) {
             "/api/account/prod/init/udid_guest",
             "/api/account/prod/auth/digits",
