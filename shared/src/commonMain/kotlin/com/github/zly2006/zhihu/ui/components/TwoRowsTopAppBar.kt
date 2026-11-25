@@ -121,13 +121,14 @@ fun ZhihuTwoRowsTopAppBar(
     val style = LocalUiStyle.current
     val backdrop = LocalUiBackdrop.current
     val liquidTokens = liquidGlassSemanticTokens()
+    val scrimRampPx = with(LocalDensity.current) { 24.dp.toPx() }
     val styledModifier = when (style) {
         UiStyle.Material3 -> modifier
         UiStyle.Miuix -> modifier.then(backdrop.chromeSurface(floating = false))
-        // Liquid Glass 顶栏静止态保持透明，仅在内容滚到顶栏下方时做顶栏自身高度内的柔和同色渐隐。
+        // Liquid Glass 顶栏静止态保持透明；内容滚到顶栏下方时立即启用模糊与高不透明底色遮罩并在底缘柔和羽化，避免正文与标题/作者/状态栏重叠成一团。
         UiStyle.LiquidGlass -> modifier.then(
-            liquidTopBarScrollScrim(
-                overlappedFraction = scrollBehavior?.state?.overlappedFraction ?: 0f,
+            backdrop.scrollScrimSurface(
+                overlapFraction = { liquidTopBarOverlapFraction(scrollBehavior?.state, scrimRampPx) },
                 canvasColor = liquidTokens.canvas,
             ),
         )
@@ -290,8 +291,8 @@ private fun TwoRowsTopAppBar(
     val topTitleAlpha = { TopTitleAlphaEasing.transform(colorTransitionFraction()) }
     val bottomTitleAlpha = { 1f - colorTransitionFraction() }
     val hideTopRowSemantics by
-        remember(colorTransitionFraction) {
-            derivedStateOf { colorTransitionFraction() < 0.5f }
+        remember(scrollBehavior) {
+            derivedStateOf { (scrollBehavior?.state?.collapsedFraction ?: 0f) < 0.5f }
         }
     val hideBottomRowSemantics = !hideTopRowSemantics
     val appBarDragModifier =
@@ -382,8 +383,10 @@ private fun TwoRowsTopAppBar(
 private fun Modifier.adjustHeightOffsetLimit(scrollBehavior: TopAppBarScrollBehavior?) =
     scrollBehavior?.state?.let {
         onSizeChanged { size ->
-            val offset = size.height.toFloat() - it.heightOffset
-            it.heightOffsetLimit = -offset
+            val nextLimit = -(size.height.toFloat() - it.heightOffset)
+            if (abs(it.heightOffsetLimit - nextLimit) > 0.5f) {
+                it.heightOffsetLimit = nextLimit
+            }
         }
     } ?: this
 

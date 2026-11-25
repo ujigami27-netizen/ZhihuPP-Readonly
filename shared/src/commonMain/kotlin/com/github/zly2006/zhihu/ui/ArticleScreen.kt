@@ -255,16 +255,16 @@ fun ArticleScreen(
     val userMessages = rememberUserMessageSink()
     val density = LocalDensity.current
     val readingPlayerOverlayPaddingPx = with(density) { readingPlayerOverlayPadding.roundToPx() }
-    val effectiveScrollMaxValue by remember(readingPlayerOverlayPaddingPx) {
+    val currentReadingPlayerOverlayPaddingPx by rememberUpdatedState(readingPlayerOverlayPaddingPx)
+    val effectiveScrollMaxValueState = remember(scrollState) {
         derivedStateOf {
             if (scrollState.maxValue == Int.MAX_VALUE) {
                 Int.MAX_VALUE
             } else {
-                (scrollState.maxValue - readingPlayerOverlayPaddingPx).coerceAtLeast(0)
+                (scrollState.maxValue - currentReadingPlayerOverlayPaddingPx).coerceAtLeast(0)
             }
         }
     }
-    val latestEffectiveScrollMaxValue by rememberUpdatedState(effectiveScrollMaxValue)
     var showComments by rememberSaveable(article.type, article.id) { mutableStateOf(false) }
     var showCollectionDialog by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
@@ -315,7 +315,7 @@ fun ArticleScreen(
     val pageTurnTarget = rememberPageTurnTarget(
         scrollState = scrollState,
         enabled = pageTurnActive,
-        maxScrollValue = effectiveScrollMaxValue,
+        maxScrollValue = { effectiveScrollMaxValueState.value },
         onPageUpAtStart = (answerNavigationState::navigateToPrevious)
             .takeIf { article.type == ArticleType.Answer && pageTurnSwitchAnswer },
         onPageDownAtEnd = (answerNavigationState::navigateToNext)
@@ -377,8 +377,9 @@ fun ArticleScreen(
                 scrollState.scrollTo(0)
             }
             AnswerDoubleTapAction.JumpToBottom -> coroutineScope.launch {
-                if (latestEffectiveScrollMaxValue != Int.MAX_VALUE) {
-                    scrollState.scrollTo(latestEffectiveScrollMaxValue)
+                val maxScroll = effectiveScrollMaxValueState.value
+                if (maxScroll != Int.MAX_VALUE) {
+                    scrollState.scrollTo(maxScroll)
                 }
             }
         }
@@ -404,7 +405,7 @@ fun ArticleScreen(
 
     LaunchedEffect(scrollState) {
         snapshotFlow { scrollState.value }.collectLatest { currentScroll ->
-            viewModel.updateAigcReadProgress(currentScroll, effectiveScrollMaxValue)
+            viewModel.updateAigcReadProgress(currentScroll, effectiveScrollMaxValueState.value)
             viewModel.syncAigcReadEventIfEligible(environment)
 
             if (viewModel.rememberedScrollYSync) {
@@ -416,9 +417,9 @@ fun ArticleScreen(
         }
     }
 
-    val articleBringIntoViewSpec = rememberBottomBarAvoidingBringIntoViewSpec(
-        bottomBarState.obscuredHeightPx + readingPlayerOverlayPaddingPx,
-    )
+    val articleBringIntoViewSpec = rememberBottomBarAvoidingBringIntoViewSpec {
+        bottomBarState.obscuredHeightPx + readingPlayerOverlayPaddingPx
+    }
     LaunchedEffect(article.id) {
         answerNavigationState.prepareArticle()
         viewModel.loadArticle(environment)
@@ -428,14 +429,14 @@ fun ArticleScreen(
 
     LaunchedEffect(article.type, article.id, viewModel.content) {
         if (viewModel.content.isNotBlank()) {
-            viewModel.updateAigcReadProgress(scrollState.value, latestEffectiveScrollMaxValue)
+            viewModel.updateAigcReadProgress(scrollState.value, effectiveScrollMaxValueState.value)
             delay(15_000)
-            viewModel.updateAigcReadProgress(scrollState.value, latestEffectiveScrollMaxValue)
+            viewModel.updateAigcReadProgress(scrollState.value, effectiveScrollMaxValueState.value)
             viewModel.syncAigcReadEventIfEligible(environment)
         }
     }
     LaunchedEffect(scrollState, viewModel.content) {
-        snapshotFlow { effectiveScrollMaxValue }.collectLatest { maxValue ->
+        snapshotFlow { effectiveScrollMaxValueState.value }.collectLatest { maxValue ->
             if (viewModel.content.isNotBlank()) {
                 viewModel.updateAigcReadProgress(scrollState.value, maxValue)
             }
@@ -1347,7 +1348,7 @@ fun ArticleScreen(
                 onNavigatePrevious = answerNavigationState::navigateToPrevious,
                 onNavigateNext = answerNavigationState::navigateToNext,
                 isAtTop = { scrollState.value == 0 },
-                isAtBottom = { scrollState.value >= effectiveScrollMaxValue },
+                isAtBottom = { scrollState.value >= effectiveScrollMaxValueState.value },
                 scrollState = scrollState,
                 answerSwitchSensitivity = answerSwitchSensitivity,
                 onOverscrollOffsetChange = updateReadingPlayerOverlayOffset,

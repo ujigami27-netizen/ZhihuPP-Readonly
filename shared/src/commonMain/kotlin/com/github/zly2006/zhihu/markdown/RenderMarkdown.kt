@@ -72,6 +72,7 @@ import com.github.zly2006.zhihu.ui.components.LocalSegmentCommentHost
 import com.github.zly2006.zhihu.ui.components.SegmentActionSheet
 import com.github.zly2006.zhihu.ui.components.SegmentActionSheetState
 import com.github.zly2006.zhihu.ui.components.SegmentHighlightInteractionHost
+import com.github.zly2006.zhihu.ui.rememberObservedSetting
 import com.github.zly2006.zhihu.ui.subscreens.DUO3_TIQIAN_MATH_FONT_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.PREF_BLOCK_SPACING
 import com.github.zly2006.zhihu.ui.subscreens.PREF_FONT_SIZE
@@ -317,9 +318,9 @@ private fun RenderMarkdownDocument(
     val navigator = LocalNavigator.current
     val openExternalUrl = rememberExternalUrlOpener()
     val settings = rememberSettingsStore()
-    val fontSize = settings.getInt(PREF_FONT_SIZE, 100)
-    val lineHeight = settings.getInt(PREF_LINE_HEIGHT, 160)
-    val blockSpacing = settings.getInt(PREF_BLOCK_SPACING, 100)
+    val fontSize by rememberObservedSetting(settings, PREF_FONT_SIZE) { getInt(PREF_FONT_SIZE, 100) }
+    val lineHeight by rememberObservedSetting(settings, PREF_LINE_HEIGHT) { getInt(PREF_LINE_HEIGHT, 160) }
+    val blockSpacing by rememberObservedSetting(settings, PREF_BLOCK_SPACING) { getInt(PREF_BLOCK_SPACING, 100) }
     var segmentCommentTarget by remember { mutableStateOf<SegmentCommentHolder?>(null) }
     var segmentActionSheetState by remember { mutableStateOf<SegmentActionSheetState?>(null) }
     CompositionLocalProvider(
@@ -331,9 +332,11 @@ private fun RenderMarkdownDocument(
         SegmentHighlightInteractionHost(document) {
             Box(modifier = modifier) {
                 NoDoubleClickSelectionScope {
-                    val onLinkClick: (String) -> Unit = { url ->
-                        resolveContent(url)?.let { navigator.onNavigate(it) }
-                            ?: openExternalUrl(url)
+                    val onLinkClick: (String) -> Unit = remember(navigator, openExternalUrl) {
+                        { url ->
+                            resolveContent(url)?.let { navigator.onNavigate(it) }
+                                ?: openExternalUrl(url)
+                        }
                     }
                     if (useTiqianRenderer && isTiqianMarkdownRendererAvailable) {
                         PlatformTiqianMarkdown(
@@ -358,25 +361,30 @@ private fun RenderMarkdownDocument(
                         val importedMathFont = rememberImportedMathFont()
                         val mathFont = if (selectedMathFont == null) rememberMarkdownMathFont() else importedMathFont
                         val defaultTheme = MarkdownTheme.material3()
-                        val scaledFontSize = 16.sp * fontSize / 100
-                        val theme = defaultTheme.copy(
-                            bodyStyle = defaultTheme.bodyStyle.copy(
-                                fontSize = scaledFontSize,
-                                lineHeight = scaledFontSize * lineHeight / 100,
-                            ),
-                            blockSpacing = defaultTheme.blockSpacing * (blockSpacing / 100f),
-                            mathFontSize = 18f * fontSize / 100,
-                            mathFont = mathFont ?: defaultTheme.mathFont,
-                        )
-                        Markdown(
-                            document = document,
-                            imageContent = { data, imageModifier ->
+                        val theme = remember(defaultTheme, fontSize, lineHeight, blockSpacing, mathFont) {
+                            val scaledFontSize = 16.sp * fontSize / 100
+                            defaultTheme.copy(
+                                bodyStyle = defaultTheme.bodyStyle.copy(
+                                    fontSize = scaledFontSize,
+                                    lineHeight = scaledFontSize * lineHeight / 100,
+                                ),
+                                blockSpacing = defaultTheme.blockSpacing * (blockSpacing / 100f),
+                                mathFontSize = 18f * fontSize / 100,
+                                mathFont = mathFont ?: defaultTheme.mathFont,
+                            )
+                        }
+                        val imageContent: @Composable (MarkdownImageData, Modifier) -> Unit = remember(previewImageUrls) {
+                            { data, imageModifier ->
                                 RenderImage(
                                     data = data,
                                     modifier = imageModifier,
                                     imageUrls = previewImageUrls,
                                 )
-                            },
+                            }
+                        }
+                        Markdown(
+                            document = document,
+                            imageContent = imageContent,
                             scrollState = scrollState,
                             enableScroll = enableScroll,
                             enableSelection = selectable,
