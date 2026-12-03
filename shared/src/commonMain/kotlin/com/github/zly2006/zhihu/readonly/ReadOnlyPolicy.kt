@@ -17,7 +17,9 @@
 
 package com.github.zly2006.zhihu.readonly
 
+import io.ktor.http.DEFAULT_PORT
 import io.ktor.http.HttpMethod
+import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 
 class ReadOnlyBlockedException(
@@ -34,6 +36,7 @@ object ReadOnlyPolicy {
     const val ALLOW_NOTIFICATION_READ = true
 
     private val safeMethods = setOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Options)
+    private val allowedSchemes = setOf("http", "https")
 
     private val followPathRegex =
         Regex("^/api/v4/(members|topics|questions|columns)/[^/]+/followers$")
@@ -48,10 +51,18 @@ object ReadOnlyPolicy {
 
     fun isRequestAllowed(method: HttpMethod, url: Url): Boolean {
         if (!ENABLED) return true
+        val scheme = url.protocol.name.lowercase()
+        val host = url.host.lowercase()
+        if (scheme !in allowedSchemes || host.isBlank()) return false
         if (method in safeMethods) return true
 
-        val host = url.host.lowercase()
-        val path = url.encodedPath.trimEnd('/').ifEmpty { "/" }
+        // 所有非安全写请求仅允许通过默认 HTTPS 端口访问知乎白名单接口，并禁止路径穿越或编码斜杠绕过。
+        if (url.protocol != URLProtocol.HTTPS) return false
+        if (url.specifiedPort != DEFAULT_PORT && url.port != URLProtocol.HTTPS.defaultPort) return false
+
+        val rawPath = url.encodedPath
+        if (hasUnsafePathSegment(rawPath)) return false
+        val path = rawPath.trimEnd('/').ifEmpty { "/" }
 
         if (isAuthRequest(method, host, path)) return true
         if (isReadSyncPostRequest(method, host, path)) return true
@@ -64,8 +75,28 @@ object ReadOnlyPolicy {
     }
 
     fun isRequestAllowed(method: HttpMethod, urlString: String): Boolean {
-        val parsed = runCatching { Url(urlString) }.getOrNull() ?: return false
+        val trimmed = urlString.trim()
+        if (trimmed.isEmpty()) return false
+        if (trimmed.any { it.isWhitespace() || it.isISOControl() }) return false
+        val scheme = trimmed.substringBefore("://", missingDelimiterValue = "").lowercase()
+        if (scheme !in allowedSchemes) return false
+        val authorityAndRest = trimmed.substringAfter("://")
+        val authority = authorityAndRest.substringBefore('/').substringBefore('?').substringBefore('#')
+        if (authority.isEmpty()) return false
+
+        val parsed = runCatching { Url(trimmed) }.getOrNull() ?: return false
         return isRequestAllowed(method, parsed)
+    }
+
+    private fun hasUnsafePathSegment(encodedPath: String): Boolean {
+        val lowered = encodedPath.lowercase()
+        if (lowered.contains("%2f") || lowered.contains("%5c")) return true
+        return encodedPath
+            .split('/')
+            .any { segment ->
+                val lowerSeg = segment.lowercase()
+                segment == "." || segment == ".." || lowerSeg.contains("%2e")
+            }
     }
 
     private fun isAuthRequest(method: HttpMethod, host: String, path: String): Boolean = when (host) {

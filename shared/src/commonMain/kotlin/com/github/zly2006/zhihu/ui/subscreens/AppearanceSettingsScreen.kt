@@ -681,56 +681,58 @@ fun AppearanceSettingsScreen(
                     bringIntoViewRequester = requesterFor(DISABLE_BOTTOM_SHEET_ROUNDED_CORNERS_PREFERENCE_KEY),
                 )
 
-                var commentStyleExpanded by remember { mutableStateOf(false) }
-                val commentStyle = remember {
-                    mutableStateOf(settings.getString(COMMENT_STYLE_PREFERENCE_KEY, COMMENT_STYLE_DEFAULT))
-                }
-                val commentStyleOptions = listOf(
-                    COMMENT_STYLE_DEFAULT to "默认",
-                    COMMENT_STYLE_COMPACT to "简洁",
-                )
-                SettingItem(
-                    title = { Text("评论区样式") },
-                    description = { Text("默认样式显示同步到想法和账号选择栏；简洁样式仅保留单行输入框和发送按钮。") },
-                    settingKey = COMMENT_STYLE_PREFERENCE_KEY,
-                    highlightedKey = settingKey,
-                    bringIntoViewRequester = requesterFor(COMMENT_STYLE_PREFERENCE_KEY),
-                    endAction = {
-                        ExposedDropdownMenuBox(
-                            expanded = commentStyleExpanded,
-                            onExpandedChange = { commentStyleExpanded = it },
-                        ) {
-                            AppOutlinedTextField(
-                                value = commentStyleOptions.find { it.first == commentStyle.value }?.second ?: "默认",
-                                onValueChange = {},
-                                readOnly = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = commentStyleExpanded) },
-                                modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                                    .width(140.dp)
-                                    .testTag(APPEARANCE_SETTINGS_COMMENT_STYLE_TAG),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                            )
-                            AppExposedDropdownMenu(
+                if (!ReadOnlyPolicy.ENABLED) {
+                    var commentStyleExpanded by remember { mutableStateOf(false) }
+                    val commentStyle = remember {
+                        mutableStateOf(settings.getString(COMMENT_STYLE_PREFERENCE_KEY, COMMENT_STYLE_DEFAULT))
+                    }
+                    val commentStyleOptions = listOf(
+                        COMMENT_STYLE_DEFAULT to "默认",
+                        COMMENT_STYLE_COMPACT to "简洁",
+                    )
+                    SettingItem(
+                        title = { Text("评论区样式") },
+                        description = { Text("默认样式显示同步到想法和账号选择栏；简洁样式仅保留单行输入框和发送按钮。") },
+                        settingKey = COMMENT_STYLE_PREFERENCE_KEY,
+                        highlightedKey = settingKey,
+                        bringIntoViewRequester = requesterFor(COMMENT_STYLE_PREFERENCE_KEY),
+                        endAction = {
+                            ExposedDropdownMenuBox(
                                 expanded = commentStyleExpanded,
-                                onDismissRequest = { commentStyleExpanded = false },
+                                onExpandedChange = { commentStyleExpanded = it },
                             ) {
-                                commentStyleOptions.forEach { (mode, label) ->
-                                    AppDropdownMenuItem(
-                                        text = { Text(label) },
-                                        modifier = Modifier.testTag("${APPEARANCE_SETTINGS_COMMENT_STYLE_TAG}_$mode"),
-                                        onClick = {
-                                            commentStyle.value = mode
-                                            settings.putString(COMMENT_STYLE_PREFERENCE_KEY, mode)
-                                            commentStyleExpanded = false
-                                            userMessages.showShortMessage("已设置为：$label")
-                                        },
-                                    )
+                                AppOutlinedTextField(
+                                    value = commentStyleOptions.find { it.first == commentStyle.value }?.second ?: "默认",
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = commentStyleExpanded) },
+                                    modifier = Modifier
+                                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                        .width(140.dp)
+                                        .testTag(APPEARANCE_SETTINGS_COMMENT_STYLE_TAG),
+                                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                                )
+                                AppExposedDropdownMenu(
+                                    expanded = commentStyleExpanded,
+                                    onDismissRequest = { commentStyleExpanded = false },
+                                ) {
+                                    commentStyleOptions.forEach { (mode, label) ->
+                                        AppDropdownMenuItem(
+                                            text = { Text(label) },
+                                            modifier = Modifier.testTag("${APPEARANCE_SETTINGS_COMMENT_STYLE_TAG}_$mode"),
+                                            onClick = {
+                                                commentStyle.value = mode
+                                                settings.putString(COMMENT_STYLE_PREFERENCE_KEY, mode)
+                                                commentStyleExpanded = false
+                                                userMessages.showShortMessage("已设置为：$label")
+                                            },
+                                        )
+                                    }
                                 }
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
 
                 var fabOpacity by remember {
                     mutableIntStateOf(settings.getInt(PREF_FAB_OPACITY, DEFAULT_FAB_OPACITY))
@@ -1169,13 +1171,18 @@ fun AppearanceSettingsScreen(
 
                 var answerDoubleTapExpanded by remember { mutableStateOf(false) }
                 val answerDoubleTapAction = remember {
-                    mutableStateOf(
-                        AnswerDoubleTapAction.fromPreference(
-                            settings.getString(
-                                ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
-                                AnswerDoubleTapAction.Ask.preferenceValue,
-                            ),
+                    val savedAction = AnswerDoubleTapAction.fromPreference(
+                        settings.getString(
+                            ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
+                            AnswerDoubleTapAction.Ask.preferenceValue,
                         ),
+                    )
+                    mutableStateOf(
+                        if (ReadOnlyPolicy.ENABLED && savedAction == AnswerDoubleTapAction.VoteUp) {
+                            AnswerDoubleTapAction.None
+                        } else {
+                            savedAction
+                        },
                     )
                 }
                 SettingItem(
@@ -1207,19 +1214,19 @@ fun AppearanceSettingsScreen(
                                 AnswerDoubleTapAction.entries
                                     .filterNot { ReadOnlyPolicy.ENABLED && it == AnswerDoubleTapAction.VoteUp }
                                     .forEach { action ->
-                                    AppDropdownMenuItem(
-                                        text = { Text(action.label) },
-                                        onClick = {
-                                            answerDoubleTapAction.value = action
-                                            settings.putString(
-                                                ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
-                                                action.preferenceValue,
-                                            )
-                                            answerDoubleTapExpanded = false
-                                            userMessages.showShortMessage("已设置为：${action.label}")
-                                        },
-                                    )
-                                }
+                                        AppDropdownMenuItem(
+                                            text = { Text(action.label) },
+                                            onClick = {
+                                                answerDoubleTapAction.value = action
+                                                settings.putString(
+                                                    ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
+                                                    action.preferenceValue,
+                                                )
+                                                answerDoubleTapExpanded = false
+                                                userMessages.showShortMessage("已设置为：${action.label}")
+                                            },
+                                        )
+                                    }
                             }
                         }
                     },

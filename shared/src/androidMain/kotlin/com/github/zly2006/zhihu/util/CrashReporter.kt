@@ -25,6 +25,7 @@ import androidx.core.content.FileProvider
 import com.github.zly2006.zhihu.data.ZhihuJson.json
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
+import com.github.zly2006.zhihu.readonly.installReadOnlyGuard
 import com.github.zly2006.zhihu.viewmodel.AIGC_VOTE_SERVER_URL_KEY
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
@@ -123,7 +124,7 @@ object CrashReporter {
         val versionName = runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull() ?: "unknown"
-        val client = HttpClient()
+        val client = HttpClient { installReadOnlyGuard() }
         var uploaded = 0
         try {
             for (file in files) {

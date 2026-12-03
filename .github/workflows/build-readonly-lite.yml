@@ -67,7 +67,7 @@ jobs:
 
       - name: Run KtLint and ReadOnly Policy Unit Tests
         run: |
-          ./gradlew ktlintCheck :shared:jvmTest --tests "com.github.zly2006.zhihu.readonly.ReadOnlyPolicyTest"
+          ./gradlew ktlintCheck :shared:jvmTest --tests "com.github.zly2006.zhihu.readonly.*"
 
       - name: Prepare fallback signing key if secrets not configured
         id: signing

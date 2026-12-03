@@ -60,6 +60,7 @@ import com.github.zly2006.zhihu.notification.NotificationSettingsStore
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.platform.androidUserMessageSink
 import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
+import com.github.zly2006.zhihu.readonly.installReadOnlyGuard
 import com.github.zly2006.zhihu.ui.AndroidArticleNavigationHandoff
 import com.github.zly2006.zhihu.util.HttpStatusException
 import com.github.zly2006.zhihu.util.ResolvedCollectionHtmlExportItem
@@ -132,6 +133,7 @@ open class SharedAndroidPaginationEnvironment(
             install(ContentNegotiation) {
                 json(json)
             }
+            installReadOnlyGuard()
         }
     }
 
@@ -150,6 +152,7 @@ open class SharedAndroidPaginationEnvironment(
                 install(HttpCache)
                 install(UserAgent) { agent = AccountData.data.userAgent }
             }
+            installReadOnlyGuard()
         }
         return accountHttpClientEngineForTesting?.let { HttpClient(it, configure) } ?: HttpClient(configure)
     }

@@ -394,7 +394,8 @@ fun ArticleScreen(
 
     val answerDoubleTapModifier = if (
         article.type == ArticleType.Answer &&
-        answerDoubleTapAction != AnswerDoubleTapAction.None
+        answerDoubleTapAction != AnswerDoubleTapAction.None &&
+        !(ReadOnlyPolicy.ENABLED && answerDoubleTapAction == AnswerDoubleTapAction.VoteUp)
     ) {
         Modifier.pointerInput(answerDoubleTapAction) {
             detectTapGestures(
@@ -683,7 +684,10 @@ fun ArticleScreen(
                                             },
                                         ),
                                     ) {
-                                        Icon(painterResource(Res.drawable.ic_vote_up_24dp), "赞同")
+                                        Icon(
+                                            painterResource(Res.drawable.ic_vote_up_24dp),
+                                            if (ReadOnlyPolicy.ENABLED) "赞同数" else "赞同",
+                                        )
                                         Spacer(Modifier.width(4.dp))
                                         Text(
                                             text = viewModel.voteUpCount.toString(),
@@ -776,7 +780,7 @@ fun ArticleScreen(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(50))
                                         .background(
-                                            color = if (viewModel.voteUpState == VoteUpState.Neutral) {
+                                            color = if (ReadOnlyPolicy.ENABLED || viewModel.voteUpState == VoteUpState.Neutral) {
                                                 voteUpNeutralContent().copy(alpha = 0.1f)
                                             } else {
                                                 voteUpNeutralContent()
@@ -924,7 +928,7 @@ fun ArticleScreen(
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(50))
                                                 .background(upBgColor)
-                                                .clickable {
+                                                .clickable(enabled = !ReadOnlyPolicy.ENABLED || article.type == ArticleType.Answer) {
                                                     if (ReadOnlyPolicy.ENABLED) {
                                                         if (article.type == ArticleType.Answer) {
                                                             showVoters = true
@@ -941,7 +945,7 @@ fun ArticleScreen(
                                         ) {
                                             Icon(
                                                 painter = painterResource(Res.drawable.ic_vote_up_24dp),
-                                                contentDescription = "赞同",
+                                                contentDescription = if (ReadOnlyPolicy.ENABLED) "赞同数" else "赞同",
                                                 tint = upContentColor,
                                                 modifier = Modifier.size(24.dp),
                                             )
@@ -954,7 +958,9 @@ fun ArticleScreen(
                                         }
                                     }
 
-                                    AnimatedVisibility(visible = viewModel.voteUpState == VoteUpState.Neutral) {
+                                    AnimatedVisibility(
+                                        visible = !ReadOnlyPolicy.ENABLED && viewModel.voteUpState == VoteUpState.Neutral,
+                                    ) {
                                         Spacer(modifier = Modifier.width(4.dp))
                                     }
 

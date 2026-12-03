@@ -71,6 +71,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberExternalUrlOpener
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.AppExposedDropdownMenu
@@ -389,8 +390,17 @@ fun SystemAndUpdateSettingsScreen(
                 var allowTelemetry by remember { mutableStateOf(settings.getBoolean("allowTelemetry", true)) }
                 SettingItemWithSwitch(
                     title = { Text("允许发送遥测统计数据") },
-                    description = { Text("仅用于统计使用人数，不包含个人隐私") },
-                    checked = allowTelemetry,
+                    description = {
+                        Text(
+                            if (ReadOnlyPolicy.ENABLED) {
+                                "只读模式已永久禁用遥测统计数据上报。"
+                            } else {
+                                "仅用于统计使用人数，不包含个人隐私"
+                            },
+                        )
+                    },
+                    checked = !ReadOnlyPolicy.ENABLED && allowTelemetry,
+                    enabled = !ReadOnlyPolicy.ENABLED,
                     onCheckedChange = {
                         allowTelemetry = it
                         settings.putBoolean("allowTelemetry", it)
@@ -407,10 +417,15 @@ fun SystemAndUpdateSettingsScreen(
                     title = { Text("启用 AIGC 标记") },
                     description = {
                         Text(
-                            "如果启用，会把你正在浏览的内容发送到我们的服务器，这样你可以知道其他用户是否认为其疑似 AIGC。默认关闭，不会发送隐私信息。",
+                            if (ReadOnlyPolicy.ENABLED) {
+                                "只读模式已永久禁用 AIGC 标记与阅读事件上报。"
+                            } else {
+                                "如果启用，会把你正在浏览的内容发送到我们的服务器，这样你可以知道其他用户是否认为其疑似 AIGC。默认关闭，不会发送隐私信息。"
+                            },
                         )
                     },
-                    checked = aigcMarkingEnabled,
+                    checked = !ReadOnlyPolicy.ENABLED && aigcMarkingEnabled,
+                    enabled = !ReadOnlyPolicy.ENABLED,
                     onCheckedChange = {
                         aigcMarkingEnabled = it
                         settings.putBoolean(AIGC_MARKING_ENABLED_PREFERENCE_KEY, it)

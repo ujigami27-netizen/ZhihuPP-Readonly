@@ -409,8 +409,8 @@ fun ArticleActionsMenu(
             },
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
         if (!ReadOnlyPolicy.ENABLED) {
+            Spacer(modifier = Modifier.height(12.dp))
             MenuActionButton(
                 icon = Icons.Filled.Flag,
                 text = "标记疑似 AIGC",

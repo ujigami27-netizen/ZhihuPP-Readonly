@@ -416,10 +416,14 @@ fun PinScreen(
                         pollVotingOptionId = pollVotingOptionId,
                         pollErrorMessage = pollErrorMessage,
                         onLikeClick = {
-                            coroutineScope.launch {
-                                val result = togglePinLike(paginationEnvironment, pin, isLiked)
-                                isLiked = result.isLiked
-                                likeCount = result.likeCount
+                            if (!ReadOnlyPolicy.ENABLED) {
+                                coroutineScope.launch {
+                                    runCatching {
+                                        val result = togglePinLike(paginationEnvironment, pin, isLiked)
+                                        isLiked = result.isLiked
+                                        likeCount = result.likeCount
+                                    }
+                                }
                             }
                         },
                         onCommentClick = {
@@ -867,6 +871,13 @@ private fun PinPollCard(
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
+            }
+            if (ReadOnlyPolicy.ENABLED && !showsResult) {
+                Text(
+                    text = "只读模式不可投票",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (errorMessage != null) {
                 Text(

@@ -341,7 +341,9 @@ fun IdentityManagementScreen() {
                         title = "新账号",
                         footer = {
                             Text(
-                                if (state.canCreateSubAccount) {
+                                if (ReadOnlyPolicy.ENABLED) {
+                                    "只读模式已禁用创建新账号，仅支持切换已有账号。"
+                                } else if (state.canCreateSubAccount) {
                                     "新账号会先使用系统昵称完成初始化。昵称修改受知乎次数限制，本客户端不会自动改名。"
                                 } else if (state.accounts.size >= 2) {
                                     "当前手机号下已经存在主账号和马甲号。"

@@ -335,14 +335,16 @@ private fun InvitationAnswerItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    Spacer(Modifier.width(10.dp))
-                    AppButton(
-                        onClick = onAnswerClick,
-                        modifier = Modifier.testTag("invitation_answer_${notification.stableId}"),
-                    ) {
-                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(if (notification.target?.hasAnswer == true) "查看回答" else "写回答")
+                    if (!ReadOnlyPolicy.ENABLED || notification.target?.hasAnswer == true) {
+                        Spacer(Modifier.width(10.dp))
+                        AppButton(
+                            onClick = onAnswerClick,
+                            modifier = Modifier.testTag("invitation_answer_${notification.stableId}"),
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text(if (notification.target?.hasAnswer == true) "查看回答" else "写回答")
+                        }
                     }
                 }
             }

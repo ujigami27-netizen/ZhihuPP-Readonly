@@ -1058,7 +1058,7 @@ fun CommentScreen(
                                     val commentItem = viewModel.createCommentItem(dto, article = rootContent)
                                     SwipeToReplyContainer(
                                         modifier = Modifier.testTag("comment_row_${dto.id}"),
-                                        onReply = if (ReadOnlyPolicy.ENABLED && activeCommentItem != null) {
+                                        onReply = if (ReadOnlyPolicy.ENABLED) {
                                             null
                                         } else {
                                             {
@@ -1088,7 +1088,7 @@ fun CommentScreen(
                                                 if (commentItem.clickTarget != null) {
                                                     onChildCommentClick(commentItem)
                                                 }
-                                            } else {
+                                            } else if (!ReadOnlyPolicy.ENABLED) {
                                                 // 滑动回复时设置回复目标。
                                                 replyToComment = commentItem
                                             }
@@ -1684,38 +1684,40 @@ private fun CommentItem(
                 Spacer(modifier = Modifier.width(8.dp))
             }
 
-            // 回复按钮
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .testTag("comment_reply_button_${commentData.id}")
-                    .clickable { onChildCommentClick(comment) },
-            ) {
-                Spacer(modifier = Modifier.width(4.dp))
-                Column(
-                    modifier = Modifier.height(24.dp),
-                    verticalArrangement = Arrangement.Center,
+            // 回复按钮（只读模式下仅在存在子评论时显示查看子评论入口）
+            if (!ReadOnlyPolicy.ENABLED || comment.item.childCommentCount > 0) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .testTag("comment_reply_button_${commentData.id}")
+                        .clickable { onChildCommentClick(comment) },
                 ) {
-                    Icon(
-                        Icons.AutoMirrored.Outlined.Comment,
-                        contentDescription = "回复",
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-                if (comment.item.childCommentCount > 0) {
-                    Text(
-                        text = comment.item.childCommentCount.toString(),
-                        modifier = Modifier.testTag("comment_reply_count_${commentData.id}"),
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                     Spacer(modifier = Modifier.width(4.dp))
+                    Column(
+                        modifier = Modifier.height(24.dp),
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.Comment,
+                            contentDescription = if (ReadOnlyPolicy.ENABLED) "查看子评论" else "回复",
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    if (comment.item.childCommentCount > 0) {
+                        Text(
+                            text = comment.item.childCommentCount.toString(),
+                            modifier = Modifier.testTag("comment_reply_count_${commentData.id}"),
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
                 }
-            }
 
-            Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+            }
 
             // 点赞
             Row(
