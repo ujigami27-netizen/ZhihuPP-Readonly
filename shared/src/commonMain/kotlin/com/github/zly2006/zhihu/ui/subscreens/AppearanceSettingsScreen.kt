@@ -404,7 +404,7 @@ fun AppearanceSettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .pageTurnViewportWithGuide(pageTurnTarget)
+                .pageTurnViewportWithGuide(pageTurnTarget, innerPadding)
                 .verticalScroll(scrollState)
                 .testTag(APPEARANCE_SETTINGS_SCROLL_TAG)
                 .padding(innerPadding)

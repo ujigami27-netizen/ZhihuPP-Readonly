@@ -304,8 +304,10 @@ fun ArticleScreen(
         readingQueueSourceId = article.readingQueueSourceId,
     )
     val usesVerticalAnswerSwitch = article.type == ArticleType.Answer && answerSwitchMode == "vertical"
+    var showSegmentComments by remember { mutableStateOf(false) }
     val pageTurnActive = !(useWebView && isLegacyWebViewSupported) &&
         !showComments &&
+        !showSegmentComments &&
         !showCollectionDialog &&
         !showActionsMenu &&
         !showSummaryDialog &&
@@ -1212,6 +1214,7 @@ fun ArticleScreen(
                                     selectable = true,
                                     enableScroll = false,
                                     useTiqianRenderer = useTiqianMarkdown,
+                                    onSegmentCommentsVisibleChange = { showSegmentComments = it },
                                 )
                                 Spacer(Modifier.height(16.dp))
                             } else if (viewModel.previewExcerpt.isNotBlank()) {
@@ -1322,6 +1325,7 @@ fun ArticleScreen(
                                     selectable = true,
                                     enableScroll = false,
                                     useTiqianRenderer = useTiqianMarkdown,
+                                    onSegmentCommentsVisibleChange = { showSegmentComments = it },
                                     header = {},
                                     footer = {
                                         ArticleVideoAttachmentContent(viewModel.attachment)
