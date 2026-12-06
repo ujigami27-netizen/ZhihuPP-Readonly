@@ -38,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.URI
 
 object UpdateManager {
@@ -63,6 +64,7 @@ object UpdateManager {
             val downloadUrl: String,
             val cnDownloadUrl: String?,
             val opensExternally: Boolean = false,
+            val assetUrl: String? = null,
         ) : UpdateState()
 
         object Downloading : UpdateState()
@@ -137,6 +139,7 @@ object UpdateManager {
                         latestDownloadInfo.browserDownloadUrl,
                         latestDownloadInfo.cnDownloadUrl,
                         latestDownloadInfo.opensExternally,
+                        latestDownloadInfo.assetUrl,
                     )
                     return true // 有可用更新且未被跳过
                 } else {
@@ -202,6 +205,7 @@ object UpdateManager {
                     downloadInfo.browserDownloadUrl,
                     downloadInfo.cnDownloadUrl,
                     downloadInfo.opensExternally,
+                    downloadInfo.assetUrl,
                 )
             } else {
                 updateState.value = UpdateState.Latest
@@ -222,14 +226,42 @@ object UpdateManager {
                 return
             }
             updateState.value = Downloading
-
+            val githubToken = getGitHubToken(context)
+            val assetUrl = state.assetUrl
             val file = withContext(Dispatchers.IO) {
                 val apkFile = File(context.cacheDir, "update.apk")
-                URI(downloadUrl)
-                    .toURL()
-                    .openConnection()
-                    .getInputStream()
-                    .use { input -> apkFile.outputStream().use { output -> input.copyTo(output) } }
+                if (githubToken != null && !assetUrl.isNullOrBlank()) {
+                    val conn = (URI(assetUrl).toURL().openConnection() as HttpURLConnection).apply {
+                        instanceFollowRedirects = false
+                        setRequestProperty("Authorization", "Bearer $githubToken")
+                        setRequestProperty("Accept", "application/octet-stream")
+                    }
+                    try {
+                        val code = conn.responseCode
+                        if (code in 300..399) {
+                            val location = conn.getHeaderField("Location")
+                                ?: error("Missing Location header in redirect response ($code)")
+                            URI(location)
+                                .toURL()
+                                .openConnection()
+                                .getInputStream()
+                                .use { input -> apkFile.outputStream().use { output -> input.copyTo(output) } }
+                        } else if (code in 200..299) {
+                            conn.inputStream
+                                .use { input -> apkFile.outputStream().use { output -> input.copyTo(output) } }
+                        } else {
+                            error("Failed to fetch asset redirect: HTTP $code")
+                        }
+                    } finally {
+                        conn.disconnect()
+                    }
+                } else {
+                    URI(downloadUrl)
+                        .toURL()
+                        .openConnection()
+                        .getInputStream()
+                        .use { input -> apkFile.outputStream().use { output -> input.copyTo(output) } }
+                }
                 apkFile
             }
             updateState.value = UpdateState.Downloaded(file)
