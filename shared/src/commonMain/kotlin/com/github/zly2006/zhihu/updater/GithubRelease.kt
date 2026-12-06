@@ -26,9 +26,8 @@ import io.ktor.http.HttpHeaders
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-const val ZHIHU_PLUS_PLUS_GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/zly2006/zhihu-plus-plus/releases/latest"
-const val ZHIHU_PLUS_PLUS_REDEN_LATEST_RELEASE_URL = "https://redenmc.com/api/zhihu/releases/latest"
-const val ZHIHU_PLUS_PLUS_GITHUB_NIGHTLY_RELEASE_URL = "https://api.github.com/repos/zly2006/zhihu-plus-plus/releases/tags/nightly"
+const val ZHIHU_PLUS_PLUS_GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/ujigami27-netizen/ZhihuPP-Readonly/releases/latest"
+const val ZHIHU_PLUS_PLUS_GITHUB_NIGHTLY_RELEASE_URL = "https://api.github.com/repos/ujigami27-netizen/ZhihuPP-Readonly/releases/tags/nightly"
 
 @Serializable
 data class GithubRelease(
@@ -44,6 +43,7 @@ data class GithubAsset(
     @SerialName("content_type") val contentType: String,
     @SerialName("browser_download_url") val browserDownloadUrl: String,
     @SerialName("cn_download_url") val cnDownloadUrl: String? = null,
+    val url: String? = null,
 )
 
 fun extractGithubReleaseNotes(body: String): String = body
@@ -55,9 +55,7 @@ fun extractGithubReleaseNotes(body: String): String = body
 suspend fun fetchLatestZhihuRelease(
     client: HttpClient,
     githubToken: String?,
-): GithubRelease = runCatching {
-    client.get(ZHIHU_PLUS_PLUS_REDEN_LATEST_RELEASE_URL).raiseForStatus().body<GithubRelease>()
-}.getOrNull() ?: client
+): GithubRelease = client
     .get(ZHIHU_PLUS_PLUS_GITHUB_LATEST_RELEASE_URL) {
         githubToken?.let { token ->
             headers {
@@ -84,14 +82,23 @@ internal data class AndroidReleaseDownloadInfo(
     val browserDownloadUrl: String,
     val cnDownloadUrl: String? = null,
     val opensExternally: Boolean = false,
+    val assetUrl: String? = null,
 )
 
 internal fun GithubRelease.extractAndroidDownloadInfo(isLiteVariant: Boolean): AndroidReleaseDownloadInfo {
     val apkAssets = assets.filter { it.contentType == "application/vnd.android.package-archive" }
-    val variant = if (isLiteVariant) "lite" else "full"
-    val selectedAsset = apkAssets.firstOrNull { it.name.contains(variant, ignoreCase = true) } ?: apkAssets.firstOrNull()
+    val selectedAsset = if (isLiteVariant) {
+        apkAssets.firstOrNull { it.name.equals("ZhihuPP-Lite-ReadOnly-release.apk", ignoreCase = true) }
+            ?: apkAssets.firstOrNull { it.name.contains("lite", ignoreCase = true) }
+    } else {
+        apkAssets.firstOrNull { it.name.contains("full", ignoreCase = true) }
+    } ?: apkAssets.firstOrNull()
     if (selectedAsset != null) {
-        return AndroidReleaseDownloadInfo(selectedAsset.browserDownloadUrl, selectedAsset.cnDownloadUrl)
+        return AndroidReleaseDownloadInfo(
+            browserDownloadUrl = selectedAsset.browserDownloadUrl,
+            cnDownloadUrl = selectedAsset.cnDownloadUrl,
+            assetUrl = selectedAsset.url,
+        )
     }
     val quarkUrl = Regex("""https://pan\.quark\.cn/s/[A-Za-z0-9_-]+(?:\?[A-Za-z0-9._~%!$&*+,;=:@/?-]+)?""")
         .find(body.orEmpty())
