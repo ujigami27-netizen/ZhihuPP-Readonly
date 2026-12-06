@@ -382,6 +382,7 @@ open class SharedAndroidPaginationEnvironment(
 
     override suspend fun clearAllHistory() {
         historyStorage.clear()
+        if (ReadOnlyPolicy.ENABLED) return
         post("https://api.zhihu.com/read_history/batch_del") {
             contentType(KtorContentType.Application.Json)
             setBody(

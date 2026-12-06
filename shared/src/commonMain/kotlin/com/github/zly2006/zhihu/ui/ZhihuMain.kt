@@ -145,6 +145,7 @@ import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
 import com.github.zly2006.zhihu.reading.saveReadingPlaybackSpeed
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.theme.LocalUiBackdrop
 import com.github.zly2006.zhihu.theme.LocalUiStyle
 import com.github.zly2006.zhihu.theme.NoOpUiBackdrop
@@ -760,11 +761,19 @@ fun ZhihuMain(
                                         TopicScreen(navEntry.toRoute())
                                     }
                                     composable<WriteAnswer> { navEntry ->
-                                        val args: WriteAnswer = navEntry.toRoute()
-                                        WriteAnswerScreen(args)
+                                        if (ReadOnlyPolicy.ENABLED) {
+                                            LaunchedEffect(Unit) { navController.popBackStack() }
+                                        } else {
+                                            val args: WriteAnswer = navEntry.toRoute()
+                                            WriteAnswerScreen(args)
+                                        }
                                     }
                                     composable<WritePin> { navEntry ->
-                                        WritePinScreen(navEntry.toRoute())
+                                        if (ReadOnlyPolicy.ENABLED) {
+                                            LaunchedEffect(Unit) { navController.popBackStack() }
+                                        } else {
+                                            WritePinScreen(navEntry.toRoute())
+                                        }
                                     }
                                     composable<Article>(
                                         typeMap = mapOf(typeOf<ArticleType>() to ArticleTypeNavType),

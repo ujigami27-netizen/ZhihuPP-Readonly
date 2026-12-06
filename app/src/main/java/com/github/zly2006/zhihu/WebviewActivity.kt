@@ -22,6 +22,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
@@ -36,10 +37,13 @@ import androidx.webkit.WebViewClientCompat
 import com.github.zly2006.zhihu.data.AccountData
 import com.github.zly2006.zhihu.data.ZHIHU_ANDROID_USER_AGENT
 import com.github.zly2006.zhihu.navigation.resolveContent
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.components.setupUpWebviewClient
 import com.github.zly2006.zhihu.util.enableEdgeToEdgeCompat
 import com.github.zly2006.zhihu.util.luoTianYiUrlLauncher
+import io.ktor.http.HttpMethod
 import io.ktor.http.Url
+import java.io.ByteArrayInputStream
 
 class WebviewActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,7 +79,31 @@ class WebviewActivity : ComponentActivity() {
                             webView.evaluateJavascript(js, null)
                         }
 
+                        val isAuthWebPage =
+                            url.startsWith("https://www.zhihu.com/account/scan/login/") ||
+                                url.startsWith("https://www.zhihu.com/signin") ||
+                                url.startsWith("https://www.zhihu.com/account/risk_control")
                         webView.webViewClient = object : WebViewClientCompat() {
+                            override fun shouldInterceptRequest(
+                                view: WebView,
+                                request: WebResourceRequest,
+                            ): WebResourceResponse? {
+                                if (ReadOnlyPolicy.ENABLED && !isAuthWebPage) {
+                                    val method = HttpMethod.parse(request.method.uppercase())
+                                    if (!ReadOnlyPolicy.isRequestAllowed(method, request.url.toString())) {
+                                        return WebResourceResponse(
+                                            "application/json",
+                                            "utf-8",
+                                            403,
+                                            "Forbidden",
+                                            emptyMap(),
+                                            ByteArrayInputStream(ByteArray(0)),
+                                        )
+                                    }
+                                }
+                                return super.shouldInterceptRequest(view, request)
+                            }
+
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                 if (request.url.host == "link.zhihu.com") {
                                     Url(request.url.toString()).parameters["target"]?.let {

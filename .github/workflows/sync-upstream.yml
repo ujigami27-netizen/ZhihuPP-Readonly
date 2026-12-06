@@ -50,7 +50,7 @@ jobs:
             gh pr create \
               --base master \
               --head upstream-master \
-              --title "chore: sync upstream zly2006/zhihu-plus-plus" \
+              --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新" \
               --body "自动同步上游 \`zly2006/zhihu-plus-plus@master\` 最新提交 (\`${{ steps.fetch.outputs.upstream_sha }}\`)。请检查只读改动无冲突且 CI 通过后合并。"
           else
             echo "Upstream sync PR #$EXISTING_PR already open and updated."

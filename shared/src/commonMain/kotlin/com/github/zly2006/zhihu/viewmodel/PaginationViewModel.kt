@@ -41,6 +41,7 @@ import com.github.zly2006.zhihu.navigation.AnswerNavigator
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.platform.platformName
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.ArticleAnswerSwitchState
 import com.github.zly2006.zhihu.ui.ArticleAnswerTransitionDirection
 import com.github.zly2006.zhihu.util.Log
@@ -323,7 +324,7 @@ suspend fun ZhihuApiEnvironment.addReadHistory(
     contentToken: String,
     contentTypeName: String,
 ) {
-    if (authenticatedCookies()["d_c0"] == null) return
+    if (ReadOnlyPolicy.ENABLED || authenticatedCookies()["d_c0"] == null) return
     runCatching {
         post("https://www.zhihu.com/api/v4/read_history/add") {
             contentType(ContentType.Application.Json)

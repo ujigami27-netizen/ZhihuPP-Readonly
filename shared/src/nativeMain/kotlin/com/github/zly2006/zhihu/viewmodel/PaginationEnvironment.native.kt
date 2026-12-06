@@ -36,6 +36,7 @@ import com.github.zly2006.zhihu.platform.copyNativePlainText
 import com.github.zly2006.zhihu.platform.nativeAppPrivateDirectoryPath
 import com.github.zly2006.zhihu.platform.nativeSettingsStore
 import com.github.zly2006.zhihu.platform.platformName
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.util.Log
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedKeywordService
 import com.github.zly2006.zhihu.viewmodel.filter.BlockedQuestionAuthor
@@ -242,7 +243,7 @@ internal class NativePaginationEnvironment(
 
     override suspend fun clearAllHistory() {
         historyStorage.clear()
-        if (accountStore.session.cookies["d_c0"] == null) return
+        if (ReadOnlyPolicy.ENABLED || accountStore.session.cookies["d_c0"] == null) return
         post("https://api.zhihu.com/read_history/batch_del") {
             contentType(KtorContentType.Application.Json)
             setBody(

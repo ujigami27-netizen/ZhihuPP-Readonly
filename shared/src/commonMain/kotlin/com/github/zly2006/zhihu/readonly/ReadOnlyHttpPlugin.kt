@@ -19,10 +19,12 @@ package com.github.zly2006.zhihu.readonly
 
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngineConfig
+import io.ktor.client.plugins.api.SendingRequest
 import io.ktor.client.plugins.api.createClientPlugin
 
 val ReadOnlyGuardPlugin = createClientPlugin("ReadOnlyGuard") {
-    onRequest { request, _ ->
+    // 挂载在 HttpSendPipeline.Before（SendingRequest），覆盖初始请求以及 HttpRedirect 跟随跳转后的每一次实际发出请求。
+    on(SendingRequest) { request, _ ->
         val url = request.url.build()
         if (!ReadOnlyPolicy.isRequestAllowed(request.method, url)) {
             throw ReadOnlyBlockedException(request.method.value, url.toString())

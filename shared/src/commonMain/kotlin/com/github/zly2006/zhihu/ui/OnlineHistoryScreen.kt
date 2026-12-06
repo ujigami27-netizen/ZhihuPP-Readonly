@@ -42,6 +42,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
+import com.github.zly2006.zhihu.readonly.ReadOnlyPolicy
 import com.github.zly2006.zhihu.ui.TopLevelReselectAction
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
@@ -151,13 +152,15 @@ fun OnlineHistoryScreen(
                                     navigator.onNavigate(History)
                                 },
                             )
-                            AppDropdownMenuItem(
-                                text = { Text("清除历史记录") },
-                                onClick = {
-                                    showActionsMenu = false
-                                    showClearHistoryDialog = true
-                                },
-                            )
+                            if (!ReadOnlyPolicy.ENABLED) {
+                                AppDropdownMenuItem(
+                                    text = { Text("清除历史记录") },
+                                    onClick = {
+                                        showActionsMenu = false
+                                        showClearHistoryDialog = true
+                                    },
+                                )
+                            }
                         }
                     }
                 },
@@ -173,9 +176,14 @@ fun OnlineHistoryScreen(
                     AppTextButton(onClick = {
                         showClearHistoryDialog = false
                         coroutineScope.launch {
-                            paginationEnvironment.clearAllHistory()
-                            viewModel.displayItems.clear()
-                            userMessages.showShortMessage("已清除所有历史记录")
+                            runCatching {
+                                paginationEnvironment.clearAllHistory()
+                                viewModel.displayItems.clear()
+                                userMessages.showShortMessage("已清除所有历史记录")
+                            }.onFailure { error ->
+                                if (error is CancellationException) throw error
+                                userMessages.showShortMessage("清除失败：${error.message ?: "未知错误"}")
+                            }
                         }
                     }) {
                         Text("确认")
@@ -212,22 +220,24 @@ fun OnlineHistoryScreen(
                     item,
                     readingQueueSourceId = readingQueueSourceId.takeIf { isActive },
                     menuItems = { dismissMenu ->
-                        AppDropdownMenuItem(
-                            text = { Text("删除该条历史记录") },
-                            onClick = {
-                                dismissMenu()
-                                coroutineScope.launch {
-                                    try {
-                                        viewModel.deleteItem(paginationEnvironment, item)
-                                        userMessages.showShortMessage("已删除")
-                                    } catch (error: CancellationException) {
-                                        throw error
-                                    } catch (_: Exception) {
-                                        userMessages.showShortMessage("操作失败")
+                        if (!ReadOnlyPolicy.ENABLED) {
+                            AppDropdownMenuItem(
+                                text = { Text("删除该条历史记录") },
+                                onClick = {
+                                    dismissMenu()
+                                    coroutineScope.launch {
+                                        try {
+                                            viewModel.deleteItem(paginationEnvironment, item)
+                                            userMessages.showShortMessage("已删除")
+                                        } catch (error: CancellationException) {
+                                            throw error
+                                        } catch (_: Exception) {
+                                            userMessages.showShortMessage("操作失败")
+                                        }
                                     }
-                                }
-                            },
-                        )
+                                },
+                            )
+                        }
                     },
                 )
             }

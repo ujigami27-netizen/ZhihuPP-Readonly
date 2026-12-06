@@ -22,12 +22,15 @@ import com.github.zly2006.zhihu.data.installZhihuMobileClientProfile
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.HttpRedirect
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -97,6 +100,8 @@ class ReadOnlyPolicyTest {
         assertFalse(ReadOnlyPolicy.isRequestAllowed(HttpMethod.Put, "https://zhihu-pics-upload.zhimg.com/v2-abc"))
         assertFalse(ReadOnlyPolicy.isRequestAllowed(HttpMethod.Post, "https://api.zhihu.com/messages"))
         assertFalse(ReadOnlyPolicy.isRequestAllowed(HttpMethod.Post, "https://api.zhihu.com/account/sub/register"))
+        assertFalse(ReadOnlyPolicy.isRequestAllowed(HttpMethod.Post, "https://www.zhihu.com/api/v4/read_history/add"))
+        assertFalse(ReadOnlyPolicy.isRequestAllowed(HttpMethod.Post, "https://api.zhihu.com/read_history/batch_del"))
         assertFalse(ReadOnlyPolicy.isRequestAllowed(HttpMethod.Post, "https://redenmc.com/api/zhihu/usage?client_hash=abc&usage=1"))
         assertFalse(ReadOnlyPolicy.isRequestAllowed(HttpMethod.Post, "https://example.com/v1/read-events:batch"))
         assertFalse(ReadOnlyPolicy.isRequestAllowed(HttpMethod.Post, "https://example.com/v1/crash-reports"))
@@ -221,6 +226,42 @@ class ReadOnlyPolicyTest {
             standaloneGuardedClient.close()
             mobileClient.close()
             webClient.close()
+        }
+    }
+
+    @Test
+    fun ktorGuardPluginBlocksRedirectToDisallowedWriteEndpoint() = runTest {
+        val reachedUrls = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            val currentUrl = request.url.toString()
+            reachedUrls += currentUrl
+            if (currentUrl == "https://www.zhihu.com/udid") {
+                respond(
+                    content = "",
+                    status = HttpStatusCode.TemporaryRedirect,
+                    headers = headersOf(HttpHeaders.Location, "https://www.zhihu.com/api/v4/answers/123/voters"),
+                )
+            } else {
+                respond(content = """{"ok":true}""", status = HttpStatusCode.OK)
+            }
+        }
+
+        val client = HttpClient(engine) {
+            install(HttpRedirect) {
+                checkHttpMethod = false
+            }
+            installZhihuCommonClientConfig(mutableMapOf(), "ZhihuReadOnlyTest/1.0")
+        }
+
+        try {
+            val blocked = assertFailsWith<ReadOnlyBlockedException> {
+                client.post("https://www.zhihu.com/udid")
+            }
+            assertEquals("POST", blocked.method)
+            assertTrue(blocked.url.contains("/api/v4/answers/123/voters"))
+            assertEquals(listOf("https://www.zhihu.com/udid"), reachedUrls)
+        } finally {
+            client.close()
         }
     }
 }
