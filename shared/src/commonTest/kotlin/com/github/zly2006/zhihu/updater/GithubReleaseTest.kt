@@ -48,11 +48,11 @@ class GithubReleaseTest {
 
     @Test
     fun apkKeepsPriorityAndVariantSelection() {
-        val lite = GithubAsset("app-lite.apk", "application/vnd.android.package-archive", "https://example.com/lite.apk", "https://example.com/mirror")
-        val full = lite.copy(name = "app-full.apk", browserDownloadUrl = "https://example.com/full.apk")
+        val lite = GithubAsset("ZhihuPP-Lite-ReadOnly-release.apk", "application/vnd.android.package-archive", "https://example.com/lite.apk", "https://example.com/mirror")
+        val full = lite.copy(name = "app-full.apk", browserDownloadUrl = "https://example.com/full.apk", url = "asset-2")
         val release = GithubRelease(body = "https://pan.quark.cn/s/abc123", assets = listOf(full, lite))
-        assertEquals(AndroidReleaseDownloadInfo(lite.browserDownloadUrl, lite.cnDownloadUrl), release.extractAndroidDownloadInfo(true))
-        assertEquals(AndroidReleaseDownloadInfo(full.browserDownloadUrl, full.cnDownloadUrl), release.extractAndroidDownloadInfo(false))
+        assertEquals(AndroidReleaseDownloadInfo(lite.browserDownloadUrl, lite.cnDownloadUrl, assetUrl = lite.url), release.extractAndroidDownloadInfo(true))
+        assertEquals(AndroidReleaseDownloadInfo(full.browserDownloadUrl, full.cnDownloadUrl, assetUrl = full.url), release.extractAndroidDownloadInfo(false))
     }
 
     @Test
