@@ -2,37 +2,60 @@ name: Sync Upstream Zhihu++
 
 on:
   workflow_dispatch:
+    inputs:
+      auto_merge:
+        description: '零冲突且全门禁通过时自动合入 master 并发布 Release'
+        type: boolean
+        required: false
+        default: true
   schedule:
-    # 每周一北京时间 09:00 自动检查上游更新
-    - cron: '0 1 * * 1'
+    # 每天北京时间 08:00 自动检查上游更新
+    - cron: '0 0 * * *'
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: sync-upstream-zhihupp
+  cancel-in-progress: false
+
 jobs:
-  sync-upstream:
-    name: Sync zly2006/zhihu-plus-plus master
+  check-and-merge:
+    name: 检查上游更新并预合并
     runs-on: ubuntu-latest
+    outputs:
+      has_updates: ${{ steps.sync.outputs.has_updates }}
+      clean_merge: ${{ steps.sync.outputs.clean_merge }}
+      upstream_sha: ${{ steps.sync.outputs.upstream_sha }}
+      candidate_sha: ${{ steps.sync.outputs.candidate_sha }}
+      master_sha: ${{ steps.sync.outputs.master_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          ref: master
           fetch-depth: 0
 
-      - name: Fetch upstream and update upstream-master branch
-        id: fetch
+      - name: Fetch upstream and attempt clean merge
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/zly2006/zhihu-plus-plus.git || git remote set-url upstream https://github.com/zly2006/zhihu-plus-plus.git
           git fetch upstream master
 
+          MASTER_SHA="$(git rev-parse HEAD)"
           UPSTREAM_SHA="$(git rev-parse upstream/master)"
           LOCAL_BASE="$(git merge-base HEAD upstream/master || true)"
+          echo "master_sha=$MASTER_SHA" >> "$GITHUB_OUTPUT"
           echo "upstream_sha=$UPSTREAM_SHA" >> "$GITHUB_OUTPUT"
 
           if [ "$UPSTREAM_SHA" = "$LOCAL_BASE" ]; then
             echo "has_updates=false" >> "$GITHUB_OUTPUT"
+            echo "clean_merge=false" >> "$GITHUB_OUTPUT"
             echo "Already up to date with upstream master ($UPSTREAM_SHA)."
             exit 0
           fi
@@ -40,18 +63,186 @@ jobs:
           echo "has_updates=true" >> "$GITHUB_OUTPUT"
           git push origin "upstream/master:refs/heads/upstream-master" --force
 
-      - name: Create or update upstream sync PR
-        if: steps.fetch.outputs.has_updates == 'true'
+          git checkout -B sync/upstream-candidate HEAD
+          if git merge --no-edit -m "chore: 自动同步上游 zly2006/zhihu-plus-plus (${UPSTREAM_SHA:0:8})" upstream/master; then
+            CANDIDATE_SHA="$(git rev-parse HEAD)"
+            git push origin "HEAD:refs/heads/sync/upstream-candidate" --force
+            echo "clean_merge=true" >> "$GITHUB_OUTPUT"
+            echo "candidate_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+          else
+            CONFLICTS="$(git diff --name-only --diff-filter=U | sed 's/^/- `/' | sed 's/$/`/')"
+            git merge --abort || true
+            echo "clean_merge=false" >> "$GITHUB_OUTPUT"
+
+            BODY="自动同步上游 \`zly2006/zhihu-plus-plus@master\` 最新提交（\`${UPSTREAM_SHA:0:8}\`）时检测到合并冲突，未能自动合入 \`master\`。
+
+          ### 冲突文件清单
+          ${CONFLICTS}
+
+          请在本地执行 \`git fetch upstream master && git merge upstream/master\` 解决上述冲突，确认只读守卫完整且 CI 通过后合并。"
+
+            EXISTING_PR="$(gh pr list --base master --head upstream-master --state open --json number --jq '.[0].number // empty')"
+            if [ -z "$EXISTING_PR" ]; then
+              gh pr create \
+                --base master \
+                --head upstream-master \
+                --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新（存在冲突待处理）" \
+                --body "$BODY"
+            else
+              gh pr edit "$EXISTING_PR" \
+                --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新（存在冲突待处理）" \
+                --body "$BODY"
+            fi
+          fi
+
+  verify-readonly:
+    name: 预合并门禁验证（KtLint + 单测 + 打包验签）
+    needs: check-and-merge
+    if: >-
+      needs.check-and-merge.outputs.clean_merge == 'true' &&
+      (github.event_name != 'workflow_dispatch' || inputs.auto_merge)
+    uses: ./.github/workflows/build-readonly-lite.yml
+    with:
+      checkout_ref: ${{ needs.check-and-merge.outputs.candidate_sha }}
+      publish_release: false
+      artifact_name: ZhihuPP-Lite-ReadOnly-SyncCandidate-APK
+    secrets: inherit
+
+  land-and-release:
+    name: 合入 master 并自动发布新版 APK
+    needs: [check-and-merge, verify-readonly]
+    if: >-
+      needs.check-and-merge.outputs.clean_merge == 'true' &&
+      needs.verify-readonly.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check-and-merge.outputs.candidate_sha }}
+          fetch-depth: 0
+
+      - name: Land verified merge commit onto master
+        id: land
         env:
           GH_TOKEN: ${{ github.token }}
+          EXPECTED_MASTER: ${{ needs.check-and-merge.outputs.master_sha }}
+          CANDIDATE_SHA: ${{ needs.check-and-merge.outputs.candidate_sha }}
         run: |
-          EXISTING_PR="$(gh pr list --base master --head upstream-master --state open --json number --jq '.[0].number // empty')"
-          if [ -z "$EXISTING_PR" ]; then
-            gh pr create \
-              --base master \
-              --head upstream-master \
-              --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新" \
-              --body "自动同步上游 \`zly2006/zhihu-plus-plus@master\` 最新提交 (\`${{ steps.fetch.outputs.upstream_sha }}\`)。请检查只读改动无冲突且 CI 通过后合并。"
+          set -euo pipefail
+          git fetch origin master
+          CURRENT_MASTER="$(git rev-parse origin/master)"
+          if [ "$CURRENT_MASTER" != "$EXPECTED_MASTER" ]; then
+            echo "landed=false" >> "$GITHUB_OUTPUT"
+            echo "master changed during verification ($EXPECTED_MASTER -> $CURRENT_MASTER), creating PR instead of fast-forwarding."
+            EXISTING_PR="$(gh pr list --base master --head sync/upstream-candidate --state open --json number --jq '.[0].number // empty')"
+            if [ -z "$EXISTING_PR" ]; then
+              gh pr create \
+                --base master \
+                --head sync/upstream-candidate \
+                --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新" \
+                --body "自动合并与门禁构建验证已通过，但验证期间 \`master\` 有新提交，请手动合并。"
+            fi
+            exit 0
+          fi
+
+          git push origin "$CANDIDATE_SHA:refs/heads/master"
+          git push origin --delete sync/upstream-candidate || true
+          echo "landed=true" >> "$GITHUB_OUTPUT"
+
+          OLD_PR="$(gh pr list --base master --head upstream-master --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$OLD_PR" ]; then
+            gh pr close "$OLD_PR" --comment "上游更新已通过自动同步门禁并合入 master（\`${CANDIDATE_SHA:0:7}\`），自动关闭本 PR。"
+          fi
+
+      - name: Download verified APK artifact
+        if: steps.land.outputs.landed == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: ZhihuPP-Lite-ReadOnly-SyncCandidate-APK
+          path: app/build/upload
+
+      - name: Publish updated GitHub Releases
+        if: steps.land.outputs.landed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ needs.check-and-merge.outputs.candidate_sha }}
+          UPSTREAM_SHA: ${{ needs.check-and-merge.outputs.upstream_sha }}
+          HAS_SECRET: ${{ secrets.ANDROID_SIGNING_KEY != '' }}
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/upload/ZhihuPP-Lite-ReadOnly-release.apk"
+          VERSION_NAME="$(grep '^app.versionName=' gradle.properties | cut -d'=' -f2 | tr -d '\r\n ')"
+          VERSION_CODE="$(grep '^app.versionCode=' gradle.properties | cut -d'=' -f2 | tr -d '\r\n ')"
+          APK_SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
+          SHORT_SHA="${CANDIDATE_SHA:0:7}"
+          SIGNING_NOTE="$( [ "$HAS_SECRET" = "true" ] && echo "固定签名密钥（支持直接覆盖升级）" || echo "临时签名密钥（首次切换签名需先卸载旧版）" )"
+
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          ## Zhihu++ ReadOnly Lite (${VERSION_NAME}, build ${VERSION_CODE})
+
+          - 自动跟随上游同步至 \`zly2006/zhihu-plus-plus@${UPSTREAM_SHA:0:8}\`（本地提交 \`${SHORT_SHA}\`）
+          - 包名：\`com.github.zly2006.zhplus.lite.readonly\`（可与原版共存）
+          - 签名方式：${SIGNING_NOTE}
+          - APK SHA-256：\`${APK_SHA256}\`
+
+          本构建已通过自动同步门禁（KtLint、只读安全与独立 Fork 更新单测、\`aapt2\` 与 \`apksigner\` 验签）。
+          EOF
+
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release edit nightly \
+              --title "Nightly (${VERSION_NAME} @ ${SHORT_SHA})" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --prerelease \
+              --target "$CANDIDATE_SHA"
+            gh release upload nightly "$APK_PATH" --clobber
           else
-            echo "Upstream sync PR #$EXISTING_PR already open and updated."
+            gh release create nightly "$APK_PATH" \
+              --title "Nightly (${VERSION_NAME} @ ${SHORT_SHA})" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --prerelease \
+              --target "$CANDIDATE_SHA"
+          fi
+
+          STABLE_TAG="v${VERSION_NAME}"
+          if ! gh release view "$STABLE_TAG" >/dev/null 2>&1; then
+            gh release create "$STABLE_TAG" "$APK_PATH" \
+              --title "Zhihu++ ReadOnly ${STABLE_TAG}" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --latest \
+              --target "$CANDIDATE_SHA"
+          fi
+
+  open-pr-on-manual-or-failure:
+    name: 验证失败或手动模式时创建同步 PR
+    needs: [check-and-merge, verify-readonly]
+    if: >-
+      always() &&
+      needs.check-and-merge.outputs.clean_merge == 'true' &&
+      (needs.verify-readonly.result == 'failure' || (github.event_name == 'workflow_dispatch' && !inputs.auto_merge))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - name: Create or update candidate sync PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_SHA: ${{ needs.check-and-merge.outputs.upstream_sha }}
+          VERIFY_RESULT: ${{ needs.verify-readonly.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="chore: 同步上游 zly2006/zhihu-plus-plus 更新（待检查）"
+          BODY="已将上游 \`zly2006/zhihu-plus-plus@master\`（\`${UPSTREAM_SHA:0:8}\`）无冲突预合并至 \`sync/upstream-candidate\`。
+
+          - 预检门禁状态：\`${VERIFY_RESULT}\`
+          - 详细运行日志：${RUN_URL}
+
+          请检查日志并确认无误后再合并到 \`master\`。"
+          EXISTING_PR="$(gh pr list --base master --head sync/upstream-candidate --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$EXISTING_PR" ]; then
+            gh pr create --base master --head sync/upstream-candidate --title "$TITLE" --body "$BODY"
+          else
+            gh pr edit "$EXISTING_PR" --title "$TITLE" --body "$BODY"
           fi
