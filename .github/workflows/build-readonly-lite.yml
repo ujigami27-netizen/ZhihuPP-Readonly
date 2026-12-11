@@ -88,7 +88,7 @@ jobs:
           ./gradlew ktlintCheck \
             :shared-domain:jvmTest --tests "com.github.zly2006.zhihu.readonly.*" \
             :shared-ui-base:jvmTest --tests "com.github.zly2006.zhihu.updater.*" \
-            -PzhihuUpstreamPatches=false
+            -PzhihuUpstreamPatches=true
 
       - name: Prepare fallback signing key if secrets not configured
         id: signing

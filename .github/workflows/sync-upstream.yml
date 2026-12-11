@@ -15,6 +15,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: sync-upstream-zhihupp
@@ -35,11 +36,13 @@ jobs:
         with:
           ref: master
           fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
 
       - name: Fetch upstream and attempt clean merge
         id: sync
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+          HAS_WORKFLOW_PAT: ${{ secrets.UPSTREAM_SYNC_TOKEN != '' }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -61,39 +64,102 @@ jobs:
           fi
 
           echo "has_updates=true" >> "$GITHUB_OUTPUT"
-          git push origin "upstream/master:refs/heads/upstream-master" --force
+          UPSTREAM_COMMITS="$(git log --oneline "${LOCAL_BASE}..upstream/master" | head -n 20 | sed 's/^/- /')"
+
+          upsert_sync_issue() {
+            local title="$1"
+            local body="$2"
+            local existing
+            existing="$(gh issue list --state open --search "in:title 同步上游 zly2006/zhihu-plus-plus" --json number --jq '.[0].number // empty')"
+            if [ -z "$existing" ]; then
+              gh issue create --title "$title" --body "$body"
+            else
+              gh issue edit "$existing" --title "$title" --body "$body"
+            fi
+          }
+
+          if [ "$HAS_WORKFLOW_PAT" = "true" ]; then
+            git push origin "upstream/master:refs/heads/upstream-master" --force
+          fi
 
           git checkout -B sync/upstream-candidate HEAD
-          if git merge --no-edit -m "chore: 自动同步上游 zly2006/zhihu-plus-plus (${UPSTREAM_SHA:0:8})" upstream/master; then
-            CANDIDATE_SHA="$(git rev-parse HEAD)"
-            git push origin "HEAD:refs/heads/sync/upstream-candidate" --force
-            echo "clean_merge=true" >> "$GITHUB_OUTPUT"
-            echo "candidate_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
-          else
-            CONFLICTS="$(git diff --name-only --diff-filter=U | sed 's/^/- `/' | sed 's/$/`/')"
+          MERGE_OK="true"
+          if ! git merge --no-commit --no-ff upstream/master; then
+            MERGE_OK="false"
+          fi
+
+          # 始终保持本仓库的 .github/workflows 与当前 master 一致，避免上游工作流覆盖只读构建或触发 GITHUB_TOKEN workflows 权限拦截
+          if [ "$HAS_WORKFLOW_PAT" != "true" ]; then
+            git rm -rf --ignore-unmatch .github/workflows >/dev/null 2>&1 || true
+            git checkout HEAD -- .github/workflows
+            git add .github/workflows
+          fi
+
+          REMAINING_CONFLICTS="$(git diff --name-only --diff-filter=U || true)"
+          if [ -n "$REMAINING_CONFLICTS" ] || [ "$MERGE_OK" = "false" ] && [ -n "$REMAINING_CONFLICTS" ]; then
+            CONFLICT_LIST="$(printf '%s\n' "$REMAINING_CONFLICTS" | sed 's/^/- `/' | sed 's/$/`/')"
             git merge --abort || true
             echo "clean_merge=false" >> "$GITHUB_OUTPUT"
 
-            BODY="自动同步上游 \`zly2006/zhihu-plus-plus@master\` 最新提交（\`${UPSTREAM_SHA:0:8}\`）时检测到合并冲突，未能自动合入 \`master\`。
+            BODY="自动同步上游 \`zly2006/zhihu-plus-plus@master\` 最新提交（\`${UPSTREAM_SHA:0:8}\`）时检测到代码冲突，未能自动合入 \`master\`。
+
+          ### 上游新增提交
+          ${UPSTREAM_COMMITS}
 
           ### 冲突文件清单
-          ${CONFLICTS}
+          ${CONFLICT_LIST}
 
-          请在本地执行 \`git fetch upstream master && git merge upstream/master\` 解决上述冲突，确认只读守卫完整且 CI 通过后合并。"
+          ### 处理方式
+          在本地执行：
+          \`\`\`bash
+          git fetch upstream master && git merge upstream/master
+          \`\`\`
+          解决冲突并确认只读守卫完整后推送到 \`master\`，CI 将自动完成验证与发布。"
 
-            EXISTING_PR="$(gh pr list --base master --head upstream-master --state open --json number --jq '.[0].number // empty')"
-            if [ -z "$EXISTING_PR" ]; then
-              gh pr create \
-                --base master \
-                --head upstream-master \
-                --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新（存在冲突待处理）" \
-                --body "$BODY"
+            if [ "$HAS_WORKFLOW_PAT" = "true" ]; then
+              EXISTING_PR="$(gh pr list --base master --head upstream-master --state open --json number --jq '.[0].number // empty')"
+              if [ -z "$EXISTING_PR" ]; then
+                gh pr create \
+                  --base master \
+                  --head upstream-master \
+                  --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新（存在冲突待处理）" \
+                  --body "$BODY"
+              else
+                gh pr edit "$EXISTING_PR" \
+                  --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新（存在冲突待处理）" \
+                  --body "$BODY"
+              fi
             else
-              gh pr edit "$EXISTING_PR" \
-                --title "chore: 同步上游 zly2006/zhihu-plus-plus 更新（存在冲突待处理）" \
-                --body "$BODY"
+              upsert_sync_issue "chore: 同步上游 zly2006/zhihu-plus-plus 更新（存在冲突待处理）" "$BODY"
             fi
+            exit 0
           fi
+
+          git commit --no-edit -m "chore: 自动同步上游 zly2006/zhihu-plus-plus (${UPSTREAM_SHA:0:8})"
+          CANDIDATE_SHA="$(git rev-parse HEAD)"
+
+          if ! git push origin "HEAD:refs/heads/sync/upstream-candidate" --force 2>"$RUNNER_TEMP/push.err"; then
+            PUSH_ERR="$(cat "$RUNNER_TEMP/push.err")"
+            echo "$PUSH_ERR"
+            echo "clean_merge=false" >> "$GITHUB_OUTPUT"
+            BODY="上游 \`zly2006/zhihu-plus-plus@master\` 有新提交（\`${UPSTREAM_SHA:0:8}\`）且**代码零冲突**，但因上游历史包含 \`.github/workflows/\` 变更，GitHub 默认 \`GITHUB_TOKEN\` 无 \`workflows\` 推送权限被拒绝。
+
+          ### 上游新增提交
+          ${UPSTREAM_COMMITS}
+
+          ### 一劳永逸开启全自动同步
+          在仓库 \`Settings -> Secrets and variables -> Actions\` 新增名为 \`UPSTREAM_SYNC_TOKEN\` 的 PAT（勾选 \`repo\` 与 \`workflow\` 权限），后续此类上游更新即可 100% 全自动合并、验包并发布 Release。
+
+          ### 或本地一键同步
+          \`\`\`bash
+          git fetch upstream master && git merge upstream/master && git push origin master
+          \`\`\`"
+            upsert_sync_issue "chore: 同步上游 zly2006/zhihu-plus-plus 更新（含工作流变更需授权同步）" "$BODY"
+            exit 0
+          fi
+
+          echo "clean_merge=true" >> "$GITHUB_OUTPUT"
+          echo "candidate_sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
 
   verify-readonly:
     name: 预合并门禁验证（KtLint + 单测 + 打包验签）
@@ -120,11 +186,12 @@ jobs:
         with:
           ref: ${{ needs.check-and-merge.outputs.candidate_sha }}
           fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
 
       - name: Land verified merge commit onto master
         id: land
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
           EXPECTED_MASTER: ${{ needs.check-and-merge.outputs.master_sha }}
           CANDIDATE_SHA: ${{ needs.check-and-merge.outputs.candidate_sha }}
         run: |
@@ -152,6 +219,10 @@ jobs:
           OLD_PR="$(gh pr list --base master --head upstream-master --state open --json number --jq '.[0].number // empty')"
           if [ -n "$OLD_PR" ]; then
             gh pr close "$OLD_PR" --comment "上游更新已通过自动同步门禁并合入 master（\`${CANDIDATE_SHA:0:7}\`），自动关闭本 PR。"
+          fi
+          OLD_ISSUE="$(gh issue list --state open --search "in:title 同步上游 zly2006/zhihu-plus-plus" --json number --jq '.[0].number // empty')"
+          if [ -n "$OLD_ISSUE" ]; then
+            gh issue close "$OLD_ISSUE" --comment "上游更新已通过自动同步门禁并合入 master（\`${CANDIDATE_SHA:0:7}\`），自动关闭本 Issue。"
           fi
 
       - name: Download verified APK artifact
@@ -224,10 +295,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: master
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
 
       - name: Create or update candidate sync PR
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
           UPSTREAM_SHA: ${{ needs.check-and-merge.outputs.upstream_sha }}
           VERIFY_RESULT: ${{ needs.verify-readonly.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
