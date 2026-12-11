@@ -206,6 +206,7 @@ internal fun ArticleMainContent(
                     readingPlayerOverlayPadding = readingPlayerOverlayPadding,
                     onShowComments = onShowComments,
                     onShowCollectionDialog = onShowCollectionDialog,
+                    onShowVoters = onShowVoters.takeIf { article.type == ArticleType.Answer },
                 )
             }
         },
@@ -408,6 +409,7 @@ private fun ArticleMainBottomBar(
     readingPlayerOverlayPadding: Dp,
     onShowComments: () -> Unit,
     onShowCollectionDialog: () -> Unit,
+    onShowVoters: (() -> Unit)? = null,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (bottomBarState.showSlot) {
@@ -431,7 +433,7 @@ private fun ArticleMainBottomBar(
                     userMessages = userMessages,
                     onShowComments = onShowComments,
                     onShowCollectionDialog = onShowCollectionDialog,
-                    onShowVoters = onShowVoters.takeIf { article.type == ArticleType.Answer },
+                    onShowVoters = onShowVoters,
                 )
             }
         }
