@@ -197,8 +197,11 @@ class ZhihuMainTabsState internal constructor(
         pagerState.requestScrollToPage(pageIndex(currentDestination))
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private suspend fun scrollToPage(page: Int, animate: Boolean) {
-        if (animate) pagerState.animateScrollToPage(page) else pagerState.scrollToPage(page)
+        // 遵循官方 MD3 Top-Level Navigation 规范：点击底栏/侧栏顶层目的地直接切换，
+        // 避免 HorizontalPager 跨页滑动途中同步组合多个重型中间标签页导致掉帧。
+        pagerState.scrollToPage(page)
     }
 
     internal companion object {

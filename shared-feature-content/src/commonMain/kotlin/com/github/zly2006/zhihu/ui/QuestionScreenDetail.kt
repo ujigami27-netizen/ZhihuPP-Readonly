@@ -44,7 +44,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -247,7 +246,6 @@ private fun QuestionDetailOverlayMask(alpha: Float, modifier: Modifier = Modifie
             modifier
                 .height(QUESTION_DETAIL_MASK_HEIGHT)
                 .graphicsLayer { this.alpha = alpha }
-                .blur(12.dp)
                 .background(
                     brush =
                         Brush.verticalGradient(

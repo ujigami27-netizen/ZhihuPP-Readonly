@@ -17,8 +17,6 @@
 
 package com.github.zly2006.zhihu.ui
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -42,7 +40,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
@@ -72,7 +69,6 @@ import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.runtime.storage.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.ui.comments.LocalCommentPanel
-import com.github.zly2006.zhihu.ui.components.AppDimens
 import com.github.zly2006.zhihu.ui.components.AppOverlayBlurController
 import com.github.zly2006.zhihu.ui.components.AppOverlayHost
 import com.github.zly2006.zhihu.ui.components.AppScaffold
@@ -150,11 +146,6 @@ fun ZhihuMain(
         if (predictiveBackEnabled) effects else effects.copy(enableCornerClip = false, dimAmount = 0f)
     }
     val overlayBlurController = remember { AppOverlayBlurController() }
-    val overlayBlurRadius by animateDpAsState(
-        targetValue = if (appBlurEnabled && overlayBlurController.openedOverlayCount > 0) AppDimens.OverlayBlurRadius else 0.dp,
-        animationSpec = tween(180),
-        label = "overlayBlurRadius",
-    )
 
     val paneStateHolder = rememberSaveableStateHolder()
     val detailHost = rememberAppNavHost(EmptyDetail)
@@ -262,11 +253,26 @@ fun ZhihuMain(
         if (tabsState.startupHandled) SideEffect { bind(detailHost, paneState) }
     }
 
-    val mainPaneNavigator = Navigator(
-        onNavigate = navigateWithWebPageOpener(openWebPage, router::navigateFromMainPane),
-        onNavigateBack = navHost::back,
-        onReplace = router::replaceFromMainPane,
-    )
+    val currentOpenWebPage by rememberUpdatedState(openWebPage)
+    val currentRouter by rememberUpdatedState(router)
+    val mainPaneNavigator = remember(navHost) {
+        Navigator(
+            onNavigate = { page ->
+                navigateWithWebPageOpener(currentOpenWebPage, currentRouter::navigateFromMainPane)(page)
+            },
+            onNavigateBack = navHost::back,
+            onReplace = { page -> currentRouter.replaceFromMainPane(page) },
+        )
+    }
+    val detailPaneNavigator = remember(detailHost) {
+        Navigator(
+            onNavigate = { page ->
+                navigateWithWebPageOpener(currentOpenWebPage, currentRouter::navigateFromDetailPane)(page)
+            },
+            onNavigateBack = detailHost::back,
+            onReplace = { page -> currentRouter.replaceFromDetailPane(page) },
+        )
+    }
 
     val platformUriHandler = LocalUriHandler.current
     val messages = rememberUserMessageSink()
@@ -309,7 +315,8 @@ fun ZhihuMain(
         LocalNavHostLifecycleOwner provides LocalLifecycleOwner.current,
     ) {
         AppOverlayHost {
-            Box(Modifier.fillMaxSize().blur(overlayBlurRadius)) {
+            // 严禁在关闭毛玻璃时挂载 .blur(0.dp)，避免根容器常驻额外 RenderNode/graphicsLayer 导致转场掉帧。
+            Box(Modifier.fillMaxSize()) {
                 val listPaneWidth = if (panes.isLargeLandscape) {
                     normalizedListPaneWidth(containerWidth, paneState.listPaneRatio, panes.minimumListWidth, panes.minimumDetailWidth)
                 } else {
@@ -455,11 +462,7 @@ fun ZhihuMain(
                                         }
                                     },
                                     detailHost = detailHost,
-                                    navigator = Navigator(
-                                        onNavigate = navigateWithWebPageOpener(openWebPage, router::navigateFromDetailPane),
-                                        onNavigateBack = detailHost::back,
-                                        onReplace = router::replaceFromDetailPane,
-                                    ),
+                                    navigator = detailPaneNavigator,
                                     selectedContentDestination = panes.selectedContentDestination,
                                     navTransition = navTransition,
                                     navEffects = navEffects,
