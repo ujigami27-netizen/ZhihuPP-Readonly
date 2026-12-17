@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -345,7 +344,6 @@ fun FeedItemSurface(
         shape = cardShape,
         colors = colors,
         elevation = elevation,
-        border = BorderStroke(AppDimens.Hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
         content = cardBody,
     )
 }

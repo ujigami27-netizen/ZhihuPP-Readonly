@@ -382,7 +382,8 @@ private fun SystemUpdateSummary(state: SystemUpdateState) {
         is SystemUpdateState.Web -> {
             val candidate = state.snapshot.candidate
             if (candidate == null) {
-                Text(ReaderStrings.systemUpdatesDescription)
+                val readOnlyLabel = if (rememberPeaceReadOnlyLocked()) "只读保护已开启" else "已临时解锁"
+                Text("$readOnlyLabel · ${ReaderStrings.systemUpdatesDescription}")
             } else {
                 Text(
                     ReaderStrings.updateAvailable(candidate.versionName),
@@ -412,7 +413,8 @@ private fun SystemUpdateSummary(state: SystemUpdateState) {
         }
 
         else -> {
-            Text(ReaderStrings.systemUpdatesDescription)
+            val readOnlyLabel = if (rememberPeaceReadOnlyLocked()) "只读保护已开启" else "已临时解锁"
+            Text("$readOnlyLabel · ${ReaderStrings.systemUpdatesDescription}")
         }
     }
 }

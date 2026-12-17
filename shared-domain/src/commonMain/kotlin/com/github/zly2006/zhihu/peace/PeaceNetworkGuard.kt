@@ -86,11 +86,17 @@ object PeaceNetworkGuard {
             return true
         }
 
-        // 2. 收藏夹增删改（个人收藏消费，含「在电脑打开」私密收藏夹）
+        // 2. 收藏夹增删改（个人收藏消费，含「在电脑打开」私密收藏夹；显式排除评论/投票/举报/分享子路径）
         if (
             path == "/api/v4/collections" ||
-            path.startsWith("/api/v4/collections/") ||
-            path.startsWith("/collections/contents/")
+            path.startsWith("/collections/contents/") ||
+            (
+                path.startsWith("/api/v4/collections/") &&
+                    !path.contains("/comment") &&
+                    !path.contains("/vote") &&
+                    !path.contains("/report") &&
+                    !path.contains("/share")
+            )
         ) {
             return true
         }
@@ -116,8 +122,8 @@ object PeaceNetworkGuard {
             return true
         }
 
-        // 5. 通知标记已读、会话置顶/免打扰/删除（明确排除私信发送 /messages）
-        if (path.startsWith("/notifications/")) {
+        // 5. 通知标记已读、会话置顶/免打扰/删除（明确排除私信发送 /messages 与评论/回复子路径）
+        if (path.startsWith("/notifications/") && !path.contains("/comment") && !path.contains("/reply")) {
             return true
         }
 

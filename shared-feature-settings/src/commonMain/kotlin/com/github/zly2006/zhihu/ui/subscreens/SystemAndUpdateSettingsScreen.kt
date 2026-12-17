@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowOutward
 import androidx.compose.material.icons.filled.Lock
@@ -253,15 +254,17 @@ fun SystemAndUpdateSettingsScreen(
                 onDismissRequest = { showBlockedLogDialog = false },
                 title = { Text("本次运行拦截记录") },
                 text = {
-                    Text(
-                        if (blockedRecords.isEmpty()) {
-                            "本次运行尚未拦截到任何写入或遥测请求。"
-                        } else {
-                            blockedRecords.take(15).joinToString("\n") { rec ->
-                                "[${rec.method}] ${rec.target} (${rec.reason})"
-                            }
-                        },
-                    )
+                    SelectionContainer {
+                        Text(
+                            if (blockedRecords.isEmpty()) {
+                                "本次运行尚未拦截到任何写入或遥测请求。"
+                            } else {
+                                blockedRecords.take(15).joinToString("\n") { rec ->
+                                    "[${rec.method}] ${rec.target} (${rec.reason})"
+                                }
+                            },
+                        )
+                    }
                 },
                 confirmButton = {
                     AppTextButton(

@@ -254,27 +254,7 @@ fun AppearanceSettingsScreen(
                 modifier = Modifier.testTag("appearanceSettings.appLanguage"),
             )
 
-            if (!isMiuixSkin && dynamicColorAvailable) {
-                SettingItemWithSwitch(
-                    title = { Text(SettingsStrings.dynamicColor) },
-                    description = { Text(if (dynamicColorAvailable) SettingsStrings.dynamicColorDescription else PlatformStrings.dynamicColorUnavailable) },
-                    checked = useDynamicColor,
-                    enabled = dynamicColorAvailable,
-                    onCheckedChange = { checked -> settings.putBoolean("useDynamicColor", checked) },
-                    settingKey = "dynamicColor",
-                )
-            }
-
-            // 分组只为直接子项留间距；包进同一 Column 会使行贴合，故逐行动画。
-            AnimatedVisibility(visible = !isMiuixSkin && !useDynamicColor) {
-                SettingItem(
-                    title = { Text(SettingsStrings.customThemeColor) },
-                    description = { Text(SettingsStrings.customThemeColorDescription) },
-                    onClick = { colorPicker = ColorPickerTarget.Accent },
-                    endAction = { ColorSwatch(LocalAppTheme.current.customColor, MaterialTheme.colorScheme.outline) },
-                    settingKey = APPEARANCE_SETTINGS_CUSTOM_COLOR_KEY,
-                )
-            }
+            // 知乎Peace 锁定经典知乎蓝 (#0066FF) 与官方 MD3 SPEC_2025 TonalSpot 配色，禁用 Monet 动态取色与自定义覆盖。
 
             val amoledAvailable = currentThemeMode != ThemeMode.LIGHT
             SettingItemWithSwitch(
@@ -289,91 +269,14 @@ fun AppearanceSettingsScreen(
             )
         }
 
-        if (!isMiuixSkin) {
-            SettingItemGroup {
-                val moreColorTitles = listOf(SettingsStrings.paletteStyle, SettingsStrings.colorSpecification, SettingsStrings.backgroundColor, SettingsStrings.browserThemeColor)
-                SettingItem(
-                    title = { Text(SettingsStrings.moreColorOptions) },
-                    description = if (moreColorsExpanded) {
-                        null
-                    } else {
-                        { Text(moreColorTitles.joinToString(SettingsStrings.listSeparator)) }
-                    },
-                    onClick = { moreColorsExpanded = !moreColorsExpanded },
-                    endAction = {
-                        AppIcon(
-                            imageVector = if (moreColorsExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    modifier = Modifier
-                        .testTag(APPEARANCE_SETTINGS_MORE_COLORS_TAG)
-                        .semantics { stateDescription = if (moreColorsExpanded) SettingsStrings.expanded else SettingsStrings.collapsed },
-                )
-
-                val paletteStyles = ThemePaletteStyle.entries
-                AnimatedVisibility(visible = moreColorsExpanded) {
-                    SettingItemSelect(
-                        title = { Text(SettingsStrings.paletteStyle) },
-                        description = { Text(SettingsStrings.paletteDescription) },
-                        options = paletteStyles.map { it.displayName },
-                        selectedIndex = paletteStyles.indexOf(LocalAppTheme.current.snapshot.paletteStyle),
-                        onSelect = { index -> settings.putString(THEME_PALETTE_STYLE_PREFERENCE_KEY, paletteStyles[index].name) },
-                        settingKey = THEME_PALETTE_STYLE_PREFERENCE_KEY,
-                    )
-                }
-                val currentPalette = LocalAppTheme.current.snapshot.paletteStyle
-                val colorSpecs = currentPalette.supportedColorSpecs
-                AnimatedVisibility(visible = moreColorsExpanded) {
-                    SettingItemSelect(
-                        title = { Text(SettingsStrings.colorSpecification) },
-                        description = {
-                            Text(
-                                if (colorSpecs.size == 1) {
-                                    SettingsStrings.paletteSupportedSpec(colorSpecs.single().displayName)
-                                } else {
-                                    SettingsStrings.expressiveColorSpec
-                                },
-                            )
-                        },
-                        options = colorSpecs.map { it.displayName },
-                        selectedIndex = colorSpecs.indexOf(currentPalette.effectiveColorSpec(LocalAppTheme.current.snapshot.colorSpec)),
-                        onSelect = { index -> settings.putString(THEME_COLOR_SPEC_PREFERENCE_KEY, colorSpecs[index].name) },
-                        settingKey = THEME_COLOR_SPEC_PREFERENCE_KEY,
-                    )
-                }
-                AnimatedVisibility(visible = moreColorsExpanded) {
-                    SettingItem(
-                        title = { Text(SettingsStrings.customBackgroundColor) },
-                        description = { Text(if (LocalAppTheme.current.isDarkTheme) SettingsStrings.darkBackgroundColor else SettingsStrings.lightBackgroundColor) },
-                        onClick = { colorPicker = ColorPickerTarget.Background },
-                        endAction = { ColorSwatch(LocalAppTheme.current.backgroundColor, MaterialTheme.colorScheme.outlineVariant) },
-                        settingKey = APPEARANCE_SETTINGS_BACKGROUND_COLOR_KEY,
-                    )
-                }
-                AnimatedVisibility(visible = moreColorsExpanded) {
-                    SettingItem(
-                        title = { Text(SettingsStrings.openBrowserThemeColor) },
-                        description = { Text(SettingsStrings.browserToolbarColorDescription) },
-                        onClick = { colorPicker = ColorPickerTarget.Browser },
-                        endAction = { ColorSwatch(Color(browserColorArgb), MaterialTheme.colorScheme.outlineVariant) },
-                        settingKey = APPEARANCE_SETTINGS_BROWSER_COLOR_KEY,
-                    )
-                }
-                AnimatedVisibility(visible = moreColorsExpanded) {
-                    SettingItem(
-                        title = { Text(SettingsStrings.restoreDefaults) },
-                        description = { Text(SettingsStrings.restoreColorsDescription) },
-                        endAction = { AppIcon(Icons.Default.RestartAlt, contentDescription = null) },
-                        onClick = {
-                            resetPaletteAndBackground(settings)
-                            settings.remove(BROWSER_TOOLBAR_COLOR_PREFERENCE_KEY)
-                            userMessages.showShortMessage(SettingsStrings.colorsRestored)
-                        },
-                    )
-                }
-            }
+        SettingItemGroup {
+            SettingItem(
+                title = { Text(SettingsStrings.openBrowserThemeColor) },
+                description = { Text(SettingsStrings.browserToolbarColorDescription) },
+                onClick = { colorPicker = ColorPickerTarget.Browser },
+                endAction = { ColorSwatch(Color(browserColorArgb), MaterialTheme.colorScheme.outlineVariant) },
+                settingKey = APPEARANCE_SETTINGS_BROWSER_COLOR_KEY,
+            )
         }
 
         SettingItemGroup(title = SettingsStrings.listSection) {
@@ -390,14 +293,6 @@ fun AppearanceSettingsScreen(
         }
 
         SettingItemGroup(title = SettingsStrings.floatingControls) {
-            SettingItemWithSwitch(
-                title = { Text(SettingsStrings.floatingGlass) },
-                description = { Text(SettingsStrings.floatingGlassDescription) },
-                checked = appBlurEnabled,
-                onCheckedChange = { appBlurEnabled = it },
-                settingKey = APP_BLUR_PREFERENCE_KEY,
-            )
-
             var floatingBottomBar by rememberSetting(settings, FLOATING_BOTTOM_BAR_PREFERENCE_KEY, false)
             SettingItemWithSwitch(
                 title = { Text(SettingsStrings.floatingBottomBar) },

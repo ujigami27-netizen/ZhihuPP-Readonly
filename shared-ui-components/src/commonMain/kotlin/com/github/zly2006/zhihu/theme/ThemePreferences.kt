@@ -47,13 +47,13 @@ fun readThemeSnapshot(settings: SettingsStore): ThemeSnapshot = settings.readBat
     val mode = getStringOrNull(THEME_MODE_PREFERENCE_KEY)
     ThemeSnapshot(
         useDynamicColor = false,
-        customColor = getInt(CUSTOM_THEME_COLOR_PREFERENCE_KEY, PeaceBrandConfig.BRAND_BLUE_ARGB),
-        backgroundColorLight = getInt(BACKGROUND_COLOR_LIGHT_PREFERENCE_KEY, DEFAULT_BACKGROUND_COLOR_LIGHT),
-        backgroundColorDark = getInt(BACKGROUND_COLOR_DARK_PREFERENCE_KEY, DEFAULT_BACKGROUND_COLOR_DARK),
+        customColor = PeaceBrandConfig.BRAND_BLUE_ARGB,
+        backgroundColorLight = DEFAULT_BACKGROUND_COLOR_LIGHT,
+        backgroundColorDark = DEFAULT_BACKGROUND_COLOR_DARK,
         themeMode = ThemeMode.entries.firstOrNull { it.name == mode } ?: ThemeMode.SYSTEM,
         themeStyle = ThemeStyle.MATERIAL_EXPRESSIVE,
-        paletteStyle = ThemePaletteStyle.fromName(getStringOrNull(THEME_PALETTE_STYLE_PREFERENCE_KEY)),
-        colorSpec = ThemeColorSpec.fromName(getStringOrNull(THEME_COLOR_SPEC_PREFERENCE_KEY)),
+        paletteStyle = ThemePaletteStyle.TONAL_SPOT,
+        colorSpec = ThemeColorSpec.SPEC_2025,
         amoledTheme = getBoolean(AMOLED_THEME_PREFERENCE_KEY, false),
         miuixStyle = MiuixStyle.fromName(getStringOrNull(MIUIX_STYLE_PREFERENCE_KEY)),
     )

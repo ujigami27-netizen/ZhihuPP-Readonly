@@ -76,19 +76,19 @@ object AppDimens {
     val FeedCardImageSpacing = 4.dp
 
     val MediaCornerRadius = 12.dp
-    val CardCornerRadius = 16.dp
+    val CardCornerRadius = 12.dp
     val SheetCornerRadius = 28.dp
-    val MenuCornerRadius = 16.dp
-    val InputCornerRadius = 18.dp
+    val MenuCornerRadius = 12.dp
+    val InputCornerRadius = 16.dp
     val LoginFieldCornerRadius = 16.dp
-    val CompactCornerRadius = 10.dp
+    val CompactCornerRadius = 8.dp
     val SmallCornerRadius = 8.dp
 
     val AvatarSizeCompact = 34.dp
     val AvatarSizeSmall = 24.dp
     val AvatarSizeMedium = 36.dp
-    val BubbleCornerRadius = 18.dp
-    val BubbleTailCorner = 6.dp
+    val BubbleCornerRadius = 16.dp
+    val BubbleTailCorner = 4.dp
     val IconSizeSmall = 16.dp
     val IconSizeCompact = 18.dp
     val IconSizeMedium = 24.dp
@@ -136,7 +136,7 @@ object AppDimens {
     val ProfileEditActionSize = 48.dp
 
     val ScanHeroSize = 132.dp
-    val ScanHeroCorner = 36.dp
+    val ScanHeroCorner = 28.dp
     val ScanIconSize = 72.dp
     val QrCodeSize = 240.dp
     val ProgressIndicatorSize = 32.dp

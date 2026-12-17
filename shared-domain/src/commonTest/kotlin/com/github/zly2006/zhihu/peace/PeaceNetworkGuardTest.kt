@@ -78,5 +78,10 @@ class PeaceNetworkGuardTest {
         assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/comment_v5/comment/987654", HttpMethod.Post))
         assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/me", HttpMethod.Put))
         assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://aigc-vote.ai.fintechedu.cn/v1/read-events:batch", HttpMethod.Post))
+        // 收藏夹和通知子路径下的社交写操作也必须拦截
+        assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/collections/123/comments", HttpMethod.Post))
+        assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/collections/123/voters", HttpMethod.Post))
+        assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/collections/123/report", HttpMethod.Post))
+        assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://api.zhihu.com/notifications/v3/reply", HttpMethod.Post))
     }
 }

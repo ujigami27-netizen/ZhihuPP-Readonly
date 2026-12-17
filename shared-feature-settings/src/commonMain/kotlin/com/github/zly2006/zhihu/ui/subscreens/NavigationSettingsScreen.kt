@@ -311,7 +311,7 @@ fun NavigationSettingsScreen(
 
         SettingItemGroup(title = SettingsStrings.backAndSharing) {
             var pageTransition by rememberSetting(settings, PAGE_TRANSITION_PREFERENCE_KEY, DEFAULT_PAGE_TRANSITION_PRESET)
-            val pageTransitionOptions = arrayOf("none" to SettingsStrings.noAnimation, "miuix" to SettingsStrings.slideTransition, "aosp" to "AOSP")
+            val pageTransitionOptions = arrayOf("none" to SettingsStrings.noAnimation, "aosp" to "Material (AOSP)")
             val selectedPreset = resolvePageTransitionPreset(pageTransition)
             SettingItemSelect(
                 modifier = Modifier.testTag("navigation_settings_page_transition"),

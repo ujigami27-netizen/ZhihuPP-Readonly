@@ -21,10 +21,8 @@ import androidx.compose.animation.core.FloatSpringSpec
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -128,68 +126,6 @@ fun peaceMaterialTypography(): Typography {
             fontWeight = FontWeight.Medium,
             fontFeatureSettings = "tnum",
         ),
-    )
-}
-
-/**
- * 统一阅读画布与卡片层级色表，消除浅色发灰糊成一片与深色层级扁平问题。
- * 与经典知乎「知」图标浅色 (#0066FF) / 深色 (#4D94FF) 严格同源呼应。
- */
-fun ColorScheme.withPeaceEditorialSurfaces(
-    darkTheme: Boolean,
-    amoledTheme: Boolean,
-): ColorScheme {
-    if (!darkTheme) {
-        return copy(
-            primary = Color(0xFF0066FF),
-            onPrimary = Color.White,
-            primaryContainer = Color(0xFFE6F0FF),
-            onPrimaryContainer = Color(0xFF003A99),
-            background = Color(0xFFF5F6F8),
-            surface = Color(0xFFF5F6F8),
-            surfaceDim = Color(0xFFECEEF2),
-            surfaceBright = Color.White,
-            surfaceContainerLowest = Color.White,
-            surfaceContainerLow = Color.White,
-            surfaceContainer = Color(0xFFEDF0F5),
-            surfaceContainerHigh = Color(0xFFE5E9F0),
-            surfaceContainerHighest = Color(0xFFDCE1EA),
-            outlineVariant = Color(0xFFDDE2EB),
-        )
-    }
-    if (amoledTheme) {
-        return copy(
-            primary = Color(0xFF4D94FF),
-            onPrimary = Color(0xFF002052),
-            primaryContainer = Color(0xFF0F294D),
-            onPrimaryContainer = Color(0xFFD6E6FF),
-            background = Color.Black,
-            surface = Color.Black,
-            surfaceDim = Color.Black,
-            surfaceBright = Color(0xFF161B22),
-            surfaceContainerLowest = Color.Black,
-            surfaceContainerLow = Color(0xFF0E1117),
-            surfaceContainer = Color(0xFF141923),
-            surfaceContainerHigh = Color(0xFF1B2230),
-            surfaceContainerHighest = Color(0xFF232C3D),
-            outlineVariant = Color(0xFF242B38),
-        )
-    }
-    return copy(
-        primary = Color(0xFF4D94FF),
-        onPrimary = Color(0xFF002052),
-        primaryContainer = Color(0xFF132D54),
-        onPrimaryContainer = Color(0xFFD6E6FF),
-        background = Color(0xFF0F1217),
-        surface = Color(0xFF0F1217),
-        surfaceDim = Color(0xFF0B0E12),
-        surfaceBright = Color(0xFF202733),
-        surfaceContainerLowest = Color(0xFF0B0E12),
-        surfaceContainerLow = Color(0xFF171C24),
-        surfaceContainer = Color(0xFF1D232E),
-        surfaceContainerHigh = Color(0xFF242B38),
-        surfaceContainerHighest = Color(0xFF2C3444),
-        outlineVariant = Color(0xFF2A3240),
     )
 }
 

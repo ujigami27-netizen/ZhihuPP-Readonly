@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -53,6 +52,7 @@ import com.github.zly2006.zhihu.navigation.EmptyDetail
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Navigator
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import com.github.zly2006.zhihu.reading.ReadingPlayerState
 import com.github.zly2006.zhihu.reading.ReadingQueueItem
 import com.github.zly2006.zhihu.theme.LocalAppSkinTokens
@@ -191,8 +191,8 @@ internal fun ZhihuMainReadingPlayerOverlay(
     AnimatedVisibility(
         modifier = modifier,
         visible = isReadingPlayerExpanded,
-        enter = fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.92f),
-        exit = fadeOut(tween(160)) + scaleOut(tween(160), targetScale = 0.92f),
+        enter = fadeIn(PeaceMotionTokens.EffectsStandard) + scaleIn(PeaceMotionTokens.SpatialStandard, initialScale = 0.94f),
+        exit = fadeOut(PeaceMotionTokens.EffectsStandard) + scaleOut(PeaceMotionTokens.SpatialStandard, targetScale = 0.94f),
     ) {
         ReadingPlayerBar(
             state = readingPlayerState,
@@ -213,8 +213,8 @@ internal fun ZhihuMainReadingPlayerOverlay(
 
     AnimatedVisibility(
         visible = readingPlayerState.hasSession && !isReadingPlayerExpanded,
-        enter = fadeIn(tween(220)),
-        exit = fadeOut(tween(160)),
+        enter = fadeIn(PeaceMotionTokens.EffectsStandard),
+        exit = fadeOut(PeaceMotionTokens.EffectsStandard),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             CompactReadingPlayerButton(

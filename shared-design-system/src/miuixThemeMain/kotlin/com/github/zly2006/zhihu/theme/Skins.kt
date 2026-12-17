@@ -63,15 +63,15 @@ fun zhihuColorScheme(
     backgroundColor: Color,
     useMiuixColors: Boolean,
 ): ColorScheme {
+    if (!useMiuixColors) {
+        return baseColorScheme
+    }
     val base = baseColorScheme.copy(
         background = backgroundColor,
         onBackground = readableContainerContentColor(backgroundColor, baseColorScheme.onBackground),
         surface = backgroundColor,
         onSurface = readableContainerContentColor(backgroundColor, baseColorScheme.onSurface),
     )
-    if (!useMiuixColors) {
-        return base
-    }
 
     val miuix = MiuixTheme.colorScheme
     return base.copy(

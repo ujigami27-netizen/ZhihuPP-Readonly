@@ -32,6 +32,7 @@ import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorPosition
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.PlainTooltip
@@ -59,8 +60,8 @@ import androidx.compose.ui.unit.DpOffset
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTooltip(label: String, above: Boolean = false, content: @Composable () -> Unit) {
-    val containerColor = Color(0xFF262626)
-    val contentColor = Color.White
+    val containerColor = MaterialTheme.colorScheme.inverseSurface
+    val contentColor = MaterialTheme.colorScheme.inverseOnSurface
     if (settingSkinIsMiuix()) {
         MiuixMenus.tooltip(label, above, containerColor, contentColor, content)
     } else {

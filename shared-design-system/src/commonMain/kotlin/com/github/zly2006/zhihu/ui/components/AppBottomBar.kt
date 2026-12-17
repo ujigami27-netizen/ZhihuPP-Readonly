@@ -84,7 +84,7 @@ fun AppBottomActionBar(
                     shape = RectangleShape,
                     tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.30f),
                 ),
-            color = appGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+            color = appGlassContainerColor(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Column(Modifier.fillMaxWidth()) {
                 HorizontalDivider(
@@ -163,7 +163,7 @@ fun AppBottomBar(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MaterialBottomBar(items: List<BottomBarItem>, modifier: Modifier, floating: Boolean) {
-    val container = if (floating) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow
+    val container = if (floating) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
     BottomBarDragStrip(items, if (floating) modifier else modifier.background(container).windowInsetsPadding(insets)) { _, preview ->
         ShortNavigationBar(

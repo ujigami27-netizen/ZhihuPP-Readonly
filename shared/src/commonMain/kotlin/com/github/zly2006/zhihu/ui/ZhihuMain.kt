@@ -91,7 +91,6 @@ import com.github.zly2006.zhihu.ui.navigation.LocalNavEntryOverlayStack
 import com.github.zly2006.zhihu.ui.navigation.NavEntryOverlayStack
 import com.github.zly2006.zhihu.ui.navigation.rememberAppNavHost
 import com.github.zly2006.zhihu.ui.state.AccountViewModelStoreProvider
-import com.github.zly2006.zhihu.ui.subscreens.APP_BLUR_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.FLOATING_BOTTOM_BAR_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.subscreens.PAGE_TRANSITION_PREFERENCE_KEY
 import com.github.zly2006.zhihu.util.AppLog
@@ -138,9 +137,8 @@ fun ZhihuMain(
     val floatingBottomBar by rememberObservedSetting(settings, FLOATING_BOTTOM_BAR_PREFERENCE_KEY) {
         getBoolean(FLOATING_BOTTOM_BAR_PREFERENCE_KEY, false)
     }
-    val appBlurEnabled by rememberObservedSetting(settings, APP_BLUR_PREFERENCE_KEY) {
-        getBoolean(APP_BLUR_PREFERENCE_KEY, false)
-    }
+    // 知乎Peace 严格遵循官方 Material Design 3 实色 Tonality 表面体系，关闭非 MD3 磨砂玻璃模糊。
+    val appBlurEnabled = false
     val predictiveBackEnabled by rememberObservedSetting(settings, "enable_predictive_back") {
         getBoolean("enable_predictive_back", true)
     }

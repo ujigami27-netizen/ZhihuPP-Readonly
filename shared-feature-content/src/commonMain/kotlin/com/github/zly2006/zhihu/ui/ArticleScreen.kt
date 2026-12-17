@@ -81,6 +81,7 @@ import com.github.zly2006.zhihu.markdown.rememberMarkdownSearchState
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.LocalNavigator
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.runtime.environment.rememberPageEnvironment
@@ -288,7 +289,7 @@ fun ArticleScreen(
     val previewVisible = remember(viewModel, usesVerticalAnswerSwitch) { mutableStateOf(false) }
     val controlsAlpha by animateFloatAsState(
         targetValue = if (previewVisible.value) 0f else 1f,
-        animationSpec = if (previewVisible.value) snap() else tween(160),
+        animationSpec = if (previewVisible.value) snap() else PeaceMotionTokens.EffectsStandard,
         label = "readerControlsAlpha",
     )
     val updateAnswerOverscroll = remember(previewVisible, readingPlayerOverlayOffsetState, readingPlayerOverlayRouteId) {

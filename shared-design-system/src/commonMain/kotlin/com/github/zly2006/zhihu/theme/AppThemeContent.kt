@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import com.github.zly2006.zhihu.peace.peaceMaterialShapes
-import com.github.zly2006.zhihu.peace.withPeaceEditorialSurfaces
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.rememberDynamicColorScheme
@@ -51,7 +50,6 @@ fun AppThemeContent(theme: AppTheme, content: @Composable () -> Unit) {
         specVersion = paletteStyle.effectiveColorSpec(colorSpec).toMaterialKolor(),
     )
     val baseColorScheme = generatedColorScheme
-        .withPeaceEditorialSurfaces(darkTheme = darkTheme, amoledTheme = amoledTheme && darkTheme)
         .withAmoledSurfaces(enabled = amoledTheme && darkTheme)
 
     ThemeSkinHost(
@@ -67,11 +65,7 @@ fun AppThemeContent(theme: AppTheme, content: @Composable () -> Unit) {
             LocalMiuixStyle provides preferences.miuixStyle,
         ) {
             MaterialExpressiveTheme(
-                colorScheme = if (themeStyle == ThemeStyle.MIUIX) {
-                    colorScheme.withAmoledSurfaces(amoledTheme && darkTheme)
-                } else {
-                    colorScheme.withPeaceEditorialSurfaces(darkTheme = darkTheme, amoledTheme = amoledTheme && darkTheme)
-                },
+                colorScheme = colorScheme.withAmoledSurfaces(amoledTheme && darkTheme),
                 motionScheme = MotionScheme.standard(),
                 shapes = peaceMaterialShapes(),
                 typography = typography,

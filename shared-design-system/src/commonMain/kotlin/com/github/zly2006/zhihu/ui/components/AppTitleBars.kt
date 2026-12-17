@@ -112,8 +112,8 @@ fun AppTopBar(
             navigationIcon = leadingIcon,
             actions = actions,
             colors = colors ?: TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background,
-                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                containerColor = MaterialTheme.colorScheme.surface,
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
             ),
             windowInsets = windowInsets,
         )
@@ -126,8 +126,8 @@ fun AppTopBar(
         navigationIcon = leadingIcon,
         actions = actions,
         colors = colors ?: TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surface,
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
         windowInsets = windowInsets,
     )
@@ -181,8 +181,8 @@ fun AppPageTitleBar(
 
     /** TopAppBar 自己的容器色也要走同一开关，否则不透明的 colors 会盖住模糊层。 */
     val pageBarColors = colors ?: TopAppBarDefaults.topAppBarColors(
-        containerColor = MaterialTheme.colorScheme.background,
-        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surface,
+        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
     )
     val glassAwareColors = pageBarColors.copy(
         containerColor = appGlassContainerColor(pageBarColors.containerColor),

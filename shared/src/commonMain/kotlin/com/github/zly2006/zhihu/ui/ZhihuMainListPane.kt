@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
@@ -57,6 +56,7 @@ import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Navigator
 import com.github.zly2006.zhihu.navigation.isDetailPaneDestination
 import com.github.zly2006.zhihu.navigation.isListPaneDestination
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.ui.components.AppBottomBar
@@ -196,8 +196,8 @@ internal fun ZhihuMainTabsSurface(
                     AnimatedVisibility(
                         modifier = Modifier.fillMaxWidth().onSizeChanged { if (it.height > 0) tabs.state.navigationBarHeightPx = it.height },
                         visible = !autoHideBottomBar || tabs.state.isBottomBarVisible,
-                        enter = slideInVertically(tween(200)) { it },
-                        exit = slideOutVertically(tween(200)) { it },
+                        enter = slideInVertically(PeaceMotionTokens.SpatialIntOffset) { it },
+                        exit = slideOutVertically(PeaceMotionTokens.SpatialIntOffset) { it },
                     ) {
                         AppBottomBar(
                             items = mainTabBarItems(tabs.pages, currentBottomDestination, tabs.onTabClick),
