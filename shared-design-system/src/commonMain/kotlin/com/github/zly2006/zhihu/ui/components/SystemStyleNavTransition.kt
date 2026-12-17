@@ -19,8 +19,10 @@ package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.PathEasing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.peace.PeaceMotionTokens
@@ -38,31 +40,37 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 
-// 遵循官方 Material Design 3 Forward & Backward (Shared-Axis-X) 转场规范：
-// - 时长取 md.sys.motion.duration.medium2 (300ms)，消除 450ms 长尾拖沓与双页长时间合成过绘；
-// - 位移取官方 Shared-Axis-X 标准 30.dp，搭配 Standard 缓动 (0.2, 0, 0, 1)，避免 PathEasing 逐帧查表；
-// - 退场页前 30% 快速淡出，入场页 15%..55% 顺滑淡入，符合 MD3 顺序淡入淡出规范且无点击空窗。
+// 遵循官方 Material Design 3 Applying Transitions 规范：Android 前进/后退与替换导航采用平台默认转场
+// （AOSP Animation.Activity 96.dp 横向位移 + fast_out_extra_slow_in 曲线 + 底层页面保持不透明防闪切），
+// 时长对齐 md.sys.motion.duration.medium4 (400ms)，兼顾 120Hz 清晰动效与干脆跟手；
 // 预测返回沿用 Android WM Shell DefaultCrossActivityBackAnimation（AOSP Apache-2.0）。
-private const val WINDOW_TRANSITION_MILLIS = 300
-private const val OUTGOING_FADE_END = 0.30f
-private const val INCOMING_FADE_START = 0.15f
-private const val INCOMING_FADE_SPAN = 0.40f
+private const val WINDOW_TRANSITION_MILLIS = 400
+private const val WINDOW_FADE_MILLIS = 83f
 private const val CLOSING_SCALE = 0.85f
 private const val ENTERING_START_SCALE = 0.95f
-private val WindowSlide = 30.dp
-private val BackSlideOffset = 48.dp
+private val WindowSlide = 96.dp
 private val BackPageCornerRadius = 24.dp
 private val BackPageShape = RoundedCornerShape(BackPageCornerRadius)
 private val BackGestureEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
 private val BackReleaseSpring = PeaceMotionTokens.NavBackRelease
-private val WindowTravelEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+// @interpolator/fast_out_extra_slow_in 和 Shell EMPHASIZED 是同一条路径。
+// 不在类加载时创建 Path，离屏宿主到绘制前才注册图形实现。
+private val WindowTravelEasing by lazy {
+    PathEasing(
+        Path().apply {
+            moveTo(0f, 0f)
+            cubicTo(0.05f, 0f, 0.133333f, 0.06f, 0.166666f, 0.4f)
+            cubicTo(0.208333f, 0.82f, 0.25f, 1f, 1f, 1f)
+        },
+    )
+}
 
 private fun GraphicsLayerScope.applyActivityTransition(scope: NavTransitionScope) {
     val depth = scope.relativeDepth
     if (depth == 0f || depth > 1f) return
     val opening = scope.change != NavChange.Pop
     val behind = depth > 0f
-    val outgoing = (opening && behind) || (!opening && !behind)
     val progress = when {
         opening && behind -> depth
         opening -> 1f + depth
@@ -78,10 +86,10 @@ private fun GraphicsLayerScope.applyActivityTransition(scope: NavTransitionScope
         behind -> travel - 1f
         else -> travel
     }
-    alpha = if (outgoing) {
-        (1f - progress / OUTGOING_FADE_END).coerceIn(0f, 1f)
-    } else {
-        ((progress - INCOMING_FADE_START) / INCOMING_FADE_SPAN).coerceIn(0f, 1f)
+    if (!behind) {
+        val delay = if (opening) 35f else 25f
+        val fade = ((WINDOW_TRANSITION_MILLIS * progress - delay) / WINDOW_FADE_MILLIS).coerceIn(0f, 1f)
+        alpha = if (opening) fade else 1f - fade
     }
 }
 
@@ -127,7 +135,7 @@ internal val SystemStyleNavTransition: NavTransition = navGraphicsTransition(
     val width = scope.layoutSize.width.toFloat()
     val height = scope.layoutSize.height.toFloat()
     val margin = with(scope.density) { 8.dp.toPx() }
-    val minOffset = with(scope.density) { BackSlideOffset.toPx() }
+    val minOffset = with(scope.density) { WindowSlide.toPx() }
     val corner = with(scope.density) { BackPageCornerRadius.toPx() }
     val enteringScale = minOf(ENTERING_START_SCALE, 1f - 2f * corner / height.coerceAtLeast(2f * corner))
     val startScale = if (closing) closingScale else enteringScale * closingScale
