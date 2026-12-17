@@ -344,10 +344,10 @@
     <string name="web_danger_zone">本地应用数据</string>
     <string name="web_delete_title">删除应用</string>
     <string name="web_delete_description">停止应用并删除本地账号、登录凭据、设置、草稿、历史、过滤规则、模型和下载文件。这不是仅清理缓存。</string>
-    <string name="web_delete_warning">将删除本网站的知乎++资源与通知记录，以及同一浏览器来源下知乎++共享的账号、登录凭据、设置、草稿、历史、过滤与推荐数据库和 NLP 模型。共享数据的知乎++标签页会停止。不删除知乎官网登录状态、服务器数据、其他应用的数据或已保存到磁盘的导出文件。</string>
+    <string name="web_delete_warning">将删除本网站的知乎Peace资源与通知记录，以及同一浏览器来源下知乎Peace共享的账号、登录凭据、设置、草稿、历史、过滤与推荐数据库和 NLP 模型。共享数据的知乎Peace标签页会停止。不删除知乎官网登录状态、服务器数据、其他应用的数据或已保存到磁盘的导出文件。</string>
     <string name="web_delete_continue">继续确认永久删除</string>
     <string name="web_delete_final_title">永久删除全部本地应用数据？</string>
-    <string name="web_delete_final_warning">请先备份需要保留的内容，此操作无法撤销。请关闭其他旧版知乎++标签页；删除被阻止或仅部分完成时会保持停用，可重试剩余项目。删除后应用不会自行启动，仅保留不含用户数据的停用标记，直到你主动重新启用。浏览器权限和已安装的 PWA 图标需在浏览器或系统中另行移除。</string>
+    <string name="web_delete_final_warning">请先备份需要保留的内容，此操作无法撤销。请关闭其他旧版知乎Peace标签页；删除被阻止或仅部分完成时会保持停用，可重试剩余项目。删除后应用不会自行启动，仅保留不含用户数据的停用标记，直到你主动重新启用。浏览器权限和已安装的 PWA 图标需在浏览器或系统中另行移除。</string>
     <string name="web_delete_confirm">删除全部应用数据</string>
     <string name="web_delete_unavailable">当前浏览器无法安全协调完整删除。请使用浏览器的网站数据管理，并在操作前确认删除范围。</string>
     <string name="web_version_active">正在运行版本 %1$s</string>
@@ -420,13 +420,13 @@
     <string name="discord_channel">Discord 频道</string>
     <string name="discord_channel_description">请在 my-other-apps/zhihu-plus-plus 频道讨论</string>
     <string name="telegram_group">Telegram 群组 (Hydrogen)</string>
-    <string name="telegram_group_description">另一个知乎客户端 Hydrogen 的群组，也可以在里面讨论知乎++哦</string>
+    <string name="telegram_group_description">另一个知乎客户端 Hydrogen 的群组，也可以在里面讨论知乎Peace哦</string>
     <string name="github_feedback_description">欢迎提交 issue 讨论功能和反馈问题</string>
     <string name="nightly_version">Nightly 版 %1$s</string>
     <string name="stable_version">正式版 %1$s</string>
     <string name="open_download_page">前往下载页面</string>
     <string name="download_update">下载更新</string>
-    <string name="app_name">知乎++</string>
+    <string name="app_name">知乎Peace</string>
     <string name="checking_updates">正在检查更新</string>
     <string name="already_latest">已是最新版本</string>
     <string name="update_available">发现新版本</string>
@@ -439,7 +439,7 @@
     <string name="install_failed">安装失败</string>
     <string name="check_updates">检查更新</string>
     <string name="auto_check_updates">自动检查更新</string>
-    <string name="auto_check_updates_description">启动时定期向 redenmc.com 查询新版本，失败时再查 GitHub Releases。仅提醒，不自动下载。</string>
+    <string name="auto_check_updates_description">启动时定期向知乎Peace 的 GitHub Releases 查询新版本。仅提醒，不自动下载。</string>
     <string name="web_auto_check_updates_description">网页版只检查本站更新，不受此开关控制。</string>
     <string name="checking">检查中...</string>
     <string name="download_in_progress">下载中...</string>

@@ -305,7 +305,7 @@ fun AppearanceSettingsScreen(
                 modifier = Modifier.testTag("appearanceSettings.appLanguage"),
             )
 
-            if (!isMiuixSkin) {
+            if (!isMiuixSkin && dynamicColorAvailable) {
                 SettingItemWithSwitch(
                     title = { Text(SettingsStrings.dynamicColor) },
                     description = { Text(if (dynamicColorAvailable) SettingsStrings.dynamicColorDescription else PlatformStrings.dynamicColorUnavailable) },

@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +62,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.navigation.WriteAnswer
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.reading.RegisterReadingQueueSource
 import com.github.zly2006.zhihu.runtime.environment.rememberPageEnvironment
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
@@ -364,7 +366,8 @@ private fun QuestionTopBar(
                 enabled = canShare,
                 modifier = Modifier.testTag(QUESTION_SHARE_BUTTON_TAG),
             ) {
-                AppIcon(Icons.Filled.Share, contentDescription = ContentStrings.share)
+                val locked = rememberPeaceReadOnlyLocked()
+                AppIcon(if (locked) Icons.Filled.ContentCopy else Icons.Filled.Share, contentDescription = if (locked) ContentStrings.copyLink else ContentStrings.share)
             }
         },
     )

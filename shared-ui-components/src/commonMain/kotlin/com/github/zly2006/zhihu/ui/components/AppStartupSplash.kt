@@ -1,6 +1,6 @@
 /*
- * Zhihu++ - Free & Ad-Free Zhihu client for all platforms.
- * Copyright (C) 2024-2026, zly2006 <i@zly2006.me>
+ * ZhihuPeace - Independent read-only Zhihu client fork based on Zhihu++.
+ * Copyright (C) 2024-2026, zly2006 <i@zly2006.me> and ZhihuPeace contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -47,17 +48,15 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
 import org.jetbrains.compose.resources.painterResource
 import zhihu.uicomponents.generated.resources.Res
-import zhihu.uicomponents.generated.resources.splash_accent
 import zhihu.uicomponents.generated.resources.splash_cat
 import kotlin.math.PI
 import kotlin.math.cos
 
 const val APP_STARTUP_SPLASH_TAG = "app_startup_splash"
 
-/** 与 Android 的 splash_launch 矢量共用时间轴和 accelerate_decelerate 曲线。 */
-private val StartupMarkMotion = tween<Float>(840, easing = Easing { ((1.0 - cos(PI * it)) / 2.0).toFloat() })
+/** 与 Android 的 splash_launch 矢量共用 420ms 时间轴与 accelerate_decelerate 缓动曲线。 */
+private val StartupMarkMotion = tween<Float>(420, easing = Easing { ((1.0 - cos(PI * it)) / 2.0).toFloat() })
 private val StartupMarkSize = 288.dp
-private val StartupViewportUnit = StartupMarkSize * (0.85f / 648f)
 
 @Composable
 fun AppStartupSplash(enabled: Boolean = true, content: @Composable () -> Unit) {
@@ -73,7 +72,9 @@ fun AppStartupSplash(enabled: Boolean = true, content: @Composable () -> Unit) {
         }
         finished = true
     }
-    val background = if (isSystemInDarkTheme()) Color(0xFF121212) else Color(0xFFFAFAFA)
+    val darkTheme = isSystemInDarkTheme()
+    val background = if (darkTheme) Color(0xFF121212) else Color(0xFFFAFAFA)
+    val glyphTint = if (darkTheme) Color(0xFF4D94FF) else Color(0xFF0066FF)
     Box(
         Modifier
             .fillMaxSize()
@@ -91,24 +92,13 @@ fun AppStartupSplash(enabled: Boolean = true, content: @Composable () -> Unit) {
             Image(
                 painterResource(Res.drawable.splash_cat),
                 contentDescription = null,
+                colorFilter = ColorFilter.tint(glyphTint),
                 modifier = Modifier.matchParentSize().graphicsLayer {
                     val remaining = 1f - motion.value
-                    transformOrigin = TransformOrigin(0.5f, 371.6f / 648f)
-                    scaleX = 1f - 0.10f * remaining
+                    transformOrigin = TransformOrigin.Center
+                    scaleX = 1f - 0.08f * remaining
                     scaleY = scaleX
-                    translationY = StartupViewportUnit.toPx() * (24f * remaining)
-                },
-            )
-            Image(
-                painterResource(Res.drawable.splash_accent),
-                contentDescription = null,
-                modifier = Modifier.matchParentSize().graphicsLayer {
-                    val remaining = 1f - motion.value
-                    transformOrigin = TransformOrigin(239f / 648f, 239f / 648f)
-                    scaleX = 1f - 0.60f * remaining
-                    scaleY = scaleX
-                    translationX = StartupViewportUnit.toPx() * (76f * remaining)
-                    translationY = StartupViewportUnit.toPx() * (52f * remaining)
+                    translationY = 12.dp.toPx() * remaining
                 },
             )
         }

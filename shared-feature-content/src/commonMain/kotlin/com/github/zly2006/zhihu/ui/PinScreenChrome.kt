@@ -20,6 +20,7 @@ package com.github.zly2006.zhihu.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.i18n.ContentStrings
 import com.github.zly2006.zhihu.navigation.Pin
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.reading.ReadingPlaybackStatus
 import com.github.zly2006.zhihu.reading.ReadingPlayerController
 import com.github.zly2006.zhihu.reading.ReadingPreferences
@@ -115,7 +117,8 @@ internal fun PinScreenTopBar(
                 onClick = onShareClick,
                 modifier = Modifier.testTag(PIN_SCREEN_SHARE_BUTTON_TAG),
             ) {
-                AppIcon(Icons.Default.Share, contentDescription = ContentStrings.share)
+                val locked = rememberPeaceReadOnlyLocked()
+                AppIcon(if (locked) Icons.Default.ContentCopy else Icons.Default.Share, contentDescription = if (locked) ContentStrings.copyLink else ContentStrings.share)
             }
         },
     )

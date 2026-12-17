@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.github.zly2006.zhihu.i18n.CommentsStrings
 import com.github.zly2006.zhihu.markdown.rememberMarkdownImageModel
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenu
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
@@ -167,14 +168,16 @@ internal fun ClickableImageWithMenu(
                     showContextMenu = false
                 },
             )
-            AppDropdownMenuItem(
-                modifier = Modifier.testTag(COMMENT_IMAGE_MENU_SHARE_TAG),
-                text = CommentsStrings.shareImage,
-                onClick = {
-                    showContextMenu = false
-                    shareImage(imageUrl)
-                },
-            )
+            if (!rememberPeaceReadOnlyLocked()) {
+                AppDropdownMenuItem(
+                    modifier = Modifier.testTag(COMMENT_IMAGE_MENU_SHARE_TAG),
+                    text = CommentsStrings.shareImage,
+                    onClick = {
+                        showContextMenu = false
+                        shareImage(imageUrl)
+                    },
+                )
+            }
         }
     }
 }

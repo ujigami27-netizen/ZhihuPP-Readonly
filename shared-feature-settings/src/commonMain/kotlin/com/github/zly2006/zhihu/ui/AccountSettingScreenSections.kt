@@ -64,6 +64,7 @@ import com.github.zly2006.zhihu.navigation.WriteAnswerChooser
 import com.github.zly2006.zhihu.navigation.WriteArticle
 import com.github.zly2006.zhihu.navigation.WritePin
 import com.github.zly2006.zhihu.navigation.WriteQuestion
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.theme.LocalAppSkinTokens
 import com.github.zly2006.zhihu.theme.LocalAppTheme
 import com.github.zly2006.zhihu.theme.ThemeMode
@@ -247,6 +248,7 @@ internal fun AccountSettingLoginSection(
 
 @Composable
 internal fun AccountSettingCreateSection(onNavigate: (NavDestination) -> Unit) {
+    if (rememberPeaceReadOnlyLocked()) return
     var expanded by rememberSaveable { mutableStateOf(false) }
     SettingItemGroup {
         SettingItem(

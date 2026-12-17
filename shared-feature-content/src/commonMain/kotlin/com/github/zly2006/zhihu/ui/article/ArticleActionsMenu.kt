@@ -52,6 +52,7 @@ import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.WriteAnswer
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.reading.ReadingContentType
 import com.github.zly2006.zhihu.reading.ReadingPlaybackStatus
@@ -194,6 +195,7 @@ fun ArticleActionsMenu(
         val hasReadingSession = readingState?.hasSession == true
         val navigator = LocalNavigator.current
         val accounts by rememberZhihuAccountStore().accountsState.collectAsState()
+        val isReadOnlyLocked = rememberPeaceReadOnlyLocked()
         if (viewModel.httpClient != null) {
             MenuActionButton(
                 icon = Icons.Filled.Refresh,
@@ -203,6 +205,7 @@ fun ArticleActionsMenu(
             )
         }
         if (
+            !isReadOnlyLocked &&
             article.type == ArticleType.Answer &&
             viewModel.hasLoaded &&
             viewModel.questionId > 0 &&
@@ -260,18 +263,20 @@ fun ArticleActionsMenu(
             },
         )
 
-        MenuActionButton(
-            icon = Icons.Filled.Share,
-            text = ContentStrings.share,
-            requiresUserActivation = true,
-            onClick = {
-                executeShareAction(
-                    ShareAction.Share,
-                    article,
-                    articleActionText(article, viewModel.questionId, viewModel.title, viewModel.authorName),
-                )
-            },
-        )
+        if (!isReadOnlyLocked) {
+            MenuActionButton(
+                icon = Icons.Filled.Share,
+                text = ContentStrings.share,
+                requiresUserActivation = true,
+                onClick = {
+                    executeShareAction(
+                        ShareAction.Share,
+                        article,
+                        articleActionText(article, viewModel.questionId, viewModel.title, viewModel.authorName),
+                    )
+                },
+            )
+        }
 
         MenuActionButton(
             icon = Icons.Filled.Summarize,
@@ -279,17 +284,19 @@ fun ArticleActionsMenu(
             onClick = onSummaryRequest,
         )
 
-        MenuActionButton(
-            icon = Icons.Filled.Flag,
-            text = ContentStrings.flagAiContent,
-            onClick = onAigcFlagRequest,
-        )
+        if (!isReadOnlyLocked) {
+            MenuActionButton(
+                icon = Icons.Filled.Flag,
+                text = ContentStrings.flagAiContent,
+                onClick = onAigcFlagRequest,
+            )
 
-        MenuActionButton(
-            icon = Icons.Filled.Report,
-            text = ContentStrings.report,
-            onClick = { showReportConfirm = true },
-        )
+            MenuActionButton(
+                icon = Icons.Filled.Report,
+                text = ContentStrings.report,
+                onClick = { showReportConfirm = true },
+            )
+        }
 
         MenuActionButton(
             icon = Icons.Filled.ContentCopy,
@@ -316,14 +323,16 @@ fun ArticleActionsMenu(
             onClick = onExportRequest,
         )
 
-        MenuActionButton(
-            icon = Icons.Filled.Share,
-            text = ContentStrings.shareMarkdownBody,
-            requiresUserActivation = true,
-            onClick = {
-                executeShareAction(ShareAction.DirectShare, article, viewModel.convertToMarkdown())
-            },
-        )
+        if (!isReadOnlyLocked) {
+            MenuActionButton(
+                icon = Icons.Filled.Share,
+                text = ContentStrings.shareMarkdownBody,
+                requiresUserActivation = true,
+                onClick = {
+                    executeShareAction(ShareAction.DirectShare, article, viewModel.convertToMarkdown())
+                },
+            )
+        }
 
         MenuActionButton(
             icon = Icons.Outlined.DesktopWindows,

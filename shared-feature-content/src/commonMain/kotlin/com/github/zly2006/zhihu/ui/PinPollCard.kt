@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.i18n.ContentStrings
 import com.github.zly2006.zhihu.navigation.Pin
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.ui.components.AppCard
 import com.github.zly2006.zhihu.ui.components.AppOutlinedButton
 
@@ -51,6 +52,7 @@ internal fun PinPollCard(
     errorMessage: String?,
     onPollVote: (pollId: String, optionId: String) -> Unit,
 ) {
+    val isReadOnlyLocked = rememberPeaceReadOnlyLocked()
     val acceptsVote = poll.acceptsVote()
     val showsResult = poll.isVoted || !acceptsVote
     val pollVoterCount = poll.memberCount.takeIf { it > 0 } ?: poll.votingCount
@@ -85,7 +87,7 @@ internal fun PinPollCard(
                 } else {
                     AppOutlinedButton(
                         onClick = { onPollVote(poll.id, option.id) },
-                        enabled = votingOptionId == null,
+                        enabled = !isReadOnlyLocked && votingOptionId == null,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag(pinScreenPollOptionTag(option.id)),

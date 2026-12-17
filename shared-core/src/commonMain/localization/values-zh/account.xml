@@ -8,7 +8,7 @@
     <string name="delete">删除</string>
     <string name="clear">清空</string>
     <string name="read">已读</string>
-    <string name="login_title">知乎++登录</string>
+    <string name="login_title">知乎Peace登录</string>
     <string name="login_phone">手机号登录</string>
     <string name="login_qr">扫码登录</string>
     <string name="login_web_fallback">备用网页</string>
@@ -18,7 +18,7 @@
     <string name="login_success">登录成功</string>
     <string name="login_welcome">欢迎回来，%1$s</string>
     <string name="login_before_start">开始之前</string>
-    <string name="login_notice_intro">知乎++ 由开源社区维护，与知乎官方无隶属关系。请逐项展开阅读以下说明，再确认是否继续。</string>
+    <string name="login_notice_intro">知乎Peace 由开源社区维护，与知乎官方无隶属关系。请逐项展开阅读以下说明，再确认是否继续。</string>
     <string name="login_notice_progress">已读 %1$d / %2$d 项</string>
     <string name="login_agree_notices">我已阅读并同意以上说明</string>
     <string name="expanded">已展开</string>

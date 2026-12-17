@@ -18,19 +18,14 @@
 package com.github.zly2006.zhihu.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.colorResource
 import androidx.core.view.WindowCompat
 
 @Composable
-actual fun platformDynamicThemeSeedColor(): Color? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-    return colorResource(android.R.color.system_accent1_500)
-}
+actual fun platformDynamicThemeSeedColor(): Color? = null
 
 @Composable
 actual fun PlatformSystemBarEffect(darkTheme: Boolean) {

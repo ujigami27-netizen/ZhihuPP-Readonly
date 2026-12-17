@@ -70,6 +70,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.WriteAnswer
 import com.github.zly2006.zhihu.navigation.resolveContent
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.runtime.environment.rememberNotificationEnvironment
 import com.github.zly2006.zhihu.runtime.platform.rememberNotificationSettingsStore
@@ -193,7 +194,7 @@ fun NotificationTimelineScreen(
                         InvitationAnswerItem(notification)
                     } else {
                         NotificationItemView(notification, entryName, showUnreadBadge = settingsStore.getUnreadBadgeEnabled()) {
-                            if (entryName == MobileNotificationCategory.Comment.entryName) {
+                            if (!rememberPeaceReadOnlyLocked() && entryName == MobileNotificationCategory.Comment.entryName) {
                                 notification.commentActionTarget?.let { target ->
                                     val enabled = !viewModel.isCommentActionPending(target.commentId)
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -390,7 +391,7 @@ private fun InvitationAnswerItem(notification: MobileNotificationTimelineItem) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (answer != null) {
+                if (answer != null && (answer is Article || !rememberPeaceReadOnlyLocked())) {
                     Spacer(Modifier.height(10.dp))
                     AppButton(
                         onClick = { navigate(answer) },

@@ -23,6 +23,7 @@ import android.util.Log
 import androidx.core.content.FileProvider
 import com.github.zly2006.zhihu.i18n.ReaderStrings
 import com.github.zly2006.zhihu.i18n.SettingsStrings
+import com.github.zly2006.zhihu.peace.PeaceBrandConfig
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.platform.isLiteVariant
 import com.github.zly2006.zhihu.util.DisplayFailure
@@ -145,7 +146,7 @@ object UpdateManager {
             try {
                 val asset = checkNotNull(update.asset) { SettingsStrings.updateFileInvalid }
                 check(
-                    asset.name == "zhihu++-${if (isLiteVariant) "lite" else "full"}.apk" &&
+                    asset.name == PeaceBrandConfig.ANDROID_RELEASE_APK_NAME &&
                         asset.browserDownloadUrl == update.downloadUrl,
                 ) { SettingsStrings.updateFileInvalid }
                 val hash = MessageDigest.getInstance("SHA-256")

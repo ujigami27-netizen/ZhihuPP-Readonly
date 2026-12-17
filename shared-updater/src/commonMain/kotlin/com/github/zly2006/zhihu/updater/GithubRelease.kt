@@ -19,6 +19,7 @@ package com.github.zly2006.zhihu.updater
 
 import com.github.zly2006.zhihu.i18n.ReaderStrings
 import com.github.zly2006.zhihu.i18n.SettingsStrings
+import com.github.zly2006.zhihu.peace.PeaceBrandConfig
 import com.github.zly2006.zhihu.util.DisplayFailure
 import com.github.zly2006.zhihu.util.raiseForStatus
 import io.ktor.client.HttpClient
@@ -33,9 +34,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-const val ZHIHU_PLUS_PLUS_GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/zly2006/zhihu-plus-plus/releases/latest"
-const val ZHIHU_PLUS_PLUS_REDEN_LATEST_RELEASE_URL = "https://redenmc.com/api/zhihu/releases/latest"
-const val ZHIHU_PLUS_PLUS_GITHUB_NIGHTLY_RELEASE_URL = "https://api.github.com/repos/zly2006/zhihu-plus-plus/releases/tags/nightly"
+const val ZHIHU_PLUS_PLUS_GITHUB_LATEST_RELEASE_URL = PeaceBrandConfig.GITHUB_LATEST_RELEASE_API_URL
+const val ZHIHU_PLUS_PLUS_GITHUB_NIGHTLY_RELEASE_URL = "${PeaceBrandConfig.GITHUB_LATEST_RELEASE_API_URL}"
 
 @Serializable
 data class GithubRelease(
@@ -91,7 +91,7 @@ private fun isReleaseUrl(value: String, assetName: String? = null): Boolean = ru
         url.user == null &&
         url.password == null &&
         segments.size == (if (assetName == null) 6 else 7) &&
-        segments.take(4) == listOf("", "zly2006", "zhihu-plus-plus", "releases") &&
+        segments.take(4) == listOf("", PeaceBrandConfig.GITHUB_OWNER, PeaceBrandConfig.GITHUB_REPO, "releases") &&
         segments[5].isReleasePathSegment() &&
         if (assetName == null) {
             segments[4] == "tag"
@@ -113,7 +113,7 @@ internal fun GithubAsset.verifySha256(actualSha256: String) {
 }
 
 internal fun GithubRelease.officialReleasePageUrl(): String = htmlUrl?.takeIf { isReleaseUrl(it) }
-    ?: "https://github.com/zly2006/zhihu-plus-plus/releases"
+    ?: PeaceBrandConfig.GITHUB_RELEASES_PAGE_URL
 
 fun extractGithubReleaseNotes(body: String): String = body
     .replace("\r\n", "\n")
@@ -124,16 +124,7 @@ fun extractGithubReleaseNotes(body: String): String = body
 suspend fun fetchLatestZhihuRelease(
     client: HttpClient,
     githubToken: String?,
-): GithubRelease = runCatching {
-    client
-        .get(ZHIHU_PLUS_PLUS_REDEN_LATEST_RELEASE_URL) {
-            timeout { requestTimeoutMillis = 15_000 }
-        }.raiseForStatus()
-        .body<GithubRelease>()
-}.getOrElse { error ->
-    if (error is CancellationException) throw error
-    null
-} ?: client
+): GithubRelease = client
     .get(ZHIHU_PLUS_PLUS_GITHUB_LATEST_RELEASE_URL) {
         timeout { requestTimeoutMillis = 15_000 }
         githubToken?.let { token ->
@@ -165,19 +156,12 @@ internal data class AndroidReleaseDownloadInfo(
     val asset: GithubAsset? = null,
 )
 
+@Suppress("UNUSED_PARAMETER")
 internal fun GithubRelease.extractAndroidDownloadInfo(isLiteVariant: Boolean): AndroidReleaseDownloadInfo {
-    val variant = if (isLiteVariant) "lite" else "full"
-    // CI 发布通用 ABI 包；缺少本变体时绝不能回退到另一 APK。
-    val selectedAsset = assets.singleOrNull { it.name == "zhihu++-$variant.apk" }
-    if (selectedAsset != null) {
-        if (!selectedAsset.hasValidDownloadMetadata()) {
-            throw DisplayFailure("发布资产下载信息无效") { SettingsStrings.updateFileInvalid }
-        }
-        return AndroidReleaseDownloadInfo(selectedAsset.browserDownloadUrl, selectedAsset.cnDownloadUrl, asset = selectedAsset)
+    val selectedAsset = assets.singleOrNull { it.name == PeaceBrandConfig.ANDROID_RELEASE_APK_NAME }
+        ?: throw DisplayFailure("发布中未找到 ${PeaceBrandConfig.ANDROID_RELEASE_APK_NAME}") { ReaderStrings.releaseDownloadMissing }
+    if (!selectedAsset.hasValidDownloadMetadata()) {
+        throw DisplayFailure("发布资产下载信息无效") { SettingsStrings.updateFileInvalid }
     }
-    val quarkUrl = Regex("""https://pan\.quark\.cn/s/[A-Za-z0-9_-]+(?:\?[A-Za-z0-9._~%!$&*+,;=:@/?-]+)?""")
-        .find(body.orEmpty())
-        ?.value
-        ?: throw DisplayFailure("发布中未找到 APK 或夸克网盘下载链接") { ReaderStrings.releaseDownloadMissing }
-    return AndroidReleaseDownloadInfo(browserDownloadUrl = quarkUrl, opensExternally = true)
+    return AndroidReleaseDownloadInfo(selectedAsset.browserDownloadUrl, selectedAsset.cnDownloadUrl, asset = selectedAsset)
 }

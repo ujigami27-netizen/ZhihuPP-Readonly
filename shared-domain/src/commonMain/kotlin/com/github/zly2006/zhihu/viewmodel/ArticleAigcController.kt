@@ -35,6 +35,7 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.i18n.DomainStrings
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.platform.UserMessageSink
 import com.github.zly2006.zhihu.util.AppLog
 import com.github.zly2006.zhihu.util.ZhihuFetchSignature
@@ -140,7 +141,7 @@ class ArticleAigcController internal constructor(
         if (operation != AigcFlagOperation.Idle || !environment.accountClient.isCurrent) return
         val voter = environment.aigcVoteVoter()
         voterName = voter?.name.orEmpty()
-        if (!environment.isAigcVoteEnabled()) return
+        if (PeaceReadOnlyPolicy.isLocked || !environment.isAigcVoteEnabled()) return
         val client = environment.aigcVoteHttpClient()
 
         scope().launch {
@@ -186,7 +187,8 @@ class ArticleAigcController internal constructor(
         val evidence = currentAigcReadEvidence()
         val contentUpdatedAt = currentContentUpdatedAt()
         if (!evidence.isEligibleForCredit() || contentUpdatedAt <= 0) return
-        // 滚动只累积阅读进度，真正发送前才核对当前账号和持久化开关。
+        // 滚动只累积阅读进度，真正发送前才核对只读保护、当前账号和持久化开关。
+        if (PeaceReadOnlyPolicy.isLocked) return
         if (!environment.isAigcVoteEnabled()) return
         val client = environment.aigcVoteHttpClient()
         readSyncStarted = true
@@ -230,6 +232,7 @@ class ArticleAigcController internal constructor(
     }
 
     fun submitFlag(environment: AigcVoteEnvironment) {
+        if (PeaceReadOnlyPolicy.isLocked) return reject { PeaceReadOnlyPolicy.BLOCKED_ACTION_MESSAGE }
         if (operation != AigcFlagOperation.Idle || !environment.accountClient.isCurrent) return
         if (!environment.isAigcVoteEnabled()) return reject { DomainStrings.aigcNotConfigured }
         if (content.isBlank()) return reject { DomainStrings.articleNotReady }

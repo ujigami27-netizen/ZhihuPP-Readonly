@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.data.VoteUpState
 import com.github.zly2006.zhihu.i18n.ContentStrings
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.platform.UserMessageSink
 import com.github.zly2006.zhihu.reading.ReadingPlaybackStatus
 import com.github.zly2006.zhihu.reading.rememberReadingPlayerController
@@ -109,31 +110,34 @@ internal fun ContentActionDock(
     val actionColor = if (miuix) tokens.onSurface else tokens.onSurfaceVariantSummary
     val countButton = Modifier.widthIn(min = AppDimens.TouchTarget).height(AppDimens.TouchTarget)
     val buttonPadding = PaddingValues(horizontal = AppDimens.Space8)
+    val isReadOnlyLocked = rememberPeaceReadOnlyLocked()
     val dockItems: @Composable RowScope.() -> Unit = {
-        AppTooltip(reactionLabel, above = true) {
-            AppButton(
-                onClick = onReaction,
-                enabled = reactionEnabled,
-                modifier = countButton.testTag(reactionTag).semantics {
-                    selected = reactionSelected
-                    stateDescription = reactionStateDescription
-                    onClick(label = reactionLabel, action = null)
-                },
-                containerColor = if (reactionSelected) tokens.primary else Color.Transparent,
-                contentColor = if (reactionSelected) tokens.onPrimary else actionColor,
-                contentPadding = buttonPadding,
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_vote_up_24dp),
-                    contentDescription = reactionLabel,
-                    modifier = Modifier.size(AppDimens.IconSizeMedium),
-                )
-                Spacer(Modifier.width(AppDimens.Space4))
-                Text(
-                    if (reactionPending) ContentStrings.submittingEllipsis else formatCompactCount(reactionCount),
-                    style = tokens.footnote1,
-                    maxLines = 1,
-                )
+        if (!isReadOnlyLocked) {
+            AppTooltip(reactionLabel, above = true) {
+                AppButton(
+                    onClick = onReaction,
+                    enabled = reactionEnabled,
+                    modifier = countButton.testTag(reactionTag).semantics {
+                        selected = reactionSelected
+                        stateDescription = reactionStateDescription
+                        onClick(label = reactionLabel, action = null)
+                    },
+                    containerColor = if (reactionSelected) tokens.primary else Color.Transparent,
+                    contentColor = if (reactionSelected) tokens.onPrimary else actionColor,
+                    contentPadding = buttonPadding,
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_vote_up_24dp),
+                        contentDescription = reactionLabel,
+                        modifier = Modifier.size(AppDimens.IconSizeMedium),
+                    )
+                    Spacer(Modifier.width(AppDimens.Space4))
+                    Text(
+                        if (reactionPending) ContentStrings.submittingEllipsis else formatCompactCount(reactionCount),
+                        style = tokens.footnote1,
+                        maxLines = 1,
+                    )
+                }
             }
         }
         AppTextButton(
@@ -243,28 +247,30 @@ internal fun ArticleActionBar(
                     tint = if (viewModel.isFavorited) tokens.primary else actionContentColor,
                 )
             }
-            AppIconToggleButton(
-                checked = viewModel.voteUpState == VoteUpState.Down,
-                onCheckedChange = { checked ->
-                    onVote(if (checked) VoteUpState.Down else VoteUpState.Neutral)
-                },
-                modifier = Modifier
-                    .size(AppDimens.TouchTarget)
-                    .testTag("article_vote_down")
-                    .semantics {
-                        stateDescription = if (viewModel.voteUpState == VoteUpState.Down) ContentStrings.downvoted else ContentStrings.notDownvoted
+            if (!rememberPeaceReadOnlyLocked()) {
+                AppIconToggleButton(
+                    checked = viewModel.voteUpState == VoteUpState.Down,
+                    onCheckedChange = { checked ->
+                        onVote(if (checked) VoteUpState.Down else VoteUpState.Neutral)
                     },
-                colors = IconButtonDefaults.iconToggleButtonColors(
-                    contentColor = actionContentColor,
-                    checkedContainerColor = tokens.primary,
-                    checkedContentColor = tokens.onPrimary,
-                ),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_vote_down_24dp),
-                    contentDescription = ContentStrings.downvote,
-                    modifier = Modifier.size(AppDimens.IconSizeMedium),
-                )
+                    modifier = Modifier
+                        .size(AppDimens.TouchTarget)
+                        .testTag("article_vote_down")
+                        .semantics {
+                            stateDescription = if (viewModel.voteUpState == VoteUpState.Down) ContentStrings.downvoted else ContentStrings.notDownvoted
+                        },
+                    colors = IconButtonDefaults.iconToggleButtonColors(
+                        contentColor = actionContentColor,
+                        checkedContainerColor = tokens.primary,
+                        checkedContentColor = tokens.onPrimary,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_vote_down_24dp),
+                        contentDescription = ContentStrings.downvote,
+                        modifier = Modifier.size(AppDimens.IconSizeMedium),
+                    )
+                }
             }
         },
     )

@@ -51,7 +51,7 @@ android {
         .add(rootProject.file("shared-export/src/commonMain/resources").path)
 
     defaultConfig {
-        applicationId = "com.github.zly2006.zhplus"
+        applicationId = "io.github.ujigami27.zhihupeace"
         minSdk = 27
         targetSdk = 35
         versionCode = property("app.versionCode").toString().toIntOrNull() ?: 1
@@ -62,11 +62,11 @@ android {
     productFlavors {
         create("full") {
             dimension = "version"
+            applicationIdSuffix = ".full"
         }
         create("lite") {
             dimension = "version"
             isDefault = true
-            applicationIdSuffix = ".lite"
         }
     }
 

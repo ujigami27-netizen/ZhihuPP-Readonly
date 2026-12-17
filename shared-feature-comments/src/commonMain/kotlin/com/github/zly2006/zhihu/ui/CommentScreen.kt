@@ -80,6 +80,7 @@ import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.SegmentCommentHolder
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.reading.ReadingCommentOrder
 import com.github.zly2006.zhihu.reading.loadReadingPreferences
 import com.github.zly2006.zhihu.reading.saveReadingPreferences
@@ -143,6 +144,7 @@ internal fun CommentScreen(
     onDismiss: (() -> Unit)? = null,
     viewModelKeyPrefix: String = "comments",
 ) {
+    val effectiveReadOnly = readOnly || rememberPeaceReadOnlyLocked()
     val paginationEnvironment = rememberPageEnvironment(allowGuestAccess = false)
     val commentAccount = rememberZhihuAccountStore()
     val commentClient = commentAccount.client
@@ -310,7 +312,7 @@ internal fun CommentScreen(
     }
     val closedMessage = viewModel.commentClosedMessage ?: normalComments?.commentClosedMessage ?: pinComments?.commentClosedMessage
         ?: threads.closedMessage(resolvedContent) ?: threads.closedMessage(editorContent)
-    val composerAllowed = !readOnly && (activeTab == CommentPanelTab.Normal || currentReply != null) && closedMessage == null && replyRestriction == null
+    val composerAllowed = !effectiveReadOnly && (activeTab == CommentPanelTab.Normal || currentReply != null) && closedMessage == null && replyRestriction == null
     val initialChildComment = (viewModel as? RootCommentViewModel)?.initialChildComment
     var initialChildCommentHandled by rememberSaveable(viewModel) { mutableStateOf(false) }
     LaunchedEffect(viewModel, initialChildComment?.id, viewModel.allData.size) {
@@ -556,7 +558,7 @@ internal fun CommentScreen(
     }
 
     fun openQuickReply(thread: NavDestination, author: String?) {
-        if (readOnly || replyRestriction != null || !canChangeReply(thread)) return
+        if (effectiveReadOnly || replyRestriction != null || !canChangeReply(thread)) return
         (closedMessage ?: threads.closedMessage(thread))?.let {
             userMessages.showShortMessage(it)
             return
@@ -702,7 +704,7 @@ internal fun CommentScreen(
                             forwards = forwards,
                             listState = forwardListState,
                             pageTurnTarget = pageTurnTarget,
-                            readOnly = readOnly,
+                            readOnly = effectiveReadOnly,
                             threads = threads,
                             onQuickReply = ::openQuickReply,
                             modifier = Modifier.weight(1f),
@@ -713,7 +715,7 @@ internal fun CommentScreen(
                         viewModel = viewModel,
                         paginationEnvironment = paginationEnvironment,
                         activeCommentItem = activeCommentItem,
-                        readOnly = readOnly,
+                        readOnly = effectiveReadOnly,
                         sentenceMode = sentenceMode,
                         activeListState = activeListState,
                         pageTurnTarget = pageTurnTarget,

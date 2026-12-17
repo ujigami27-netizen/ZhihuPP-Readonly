@@ -29,6 +29,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowOutward
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -53,6 +55,11 @@ import com.github.zly2006.zhihu.data.AIGC_MARKING_ENABLED_PREFERENCE_KEY
 import com.github.zly2006.zhihu.i18n.SettingsStrings
 import com.github.zly2006.zhihu.markdown.RenderMarkdownText
 import com.github.zly2006.zhihu.navigation.LocalNavigator
+import com.github.zly2006.zhihu.peace.PeaceBrandConfig
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
+import com.github.zly2006.zhihu.peace.rememberPeaceBlockedRecords
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
+import com.github.zly2006.zhihu.peace.rememberPeaceRemainingUnlockSeconds
 import com.github.zly2006.zhihu.platform.MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.platform.isJvm
 import com.github.zly2006.zhihu.platform.isLiteVariant
@@ -61,6 +68,7 @@ import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.runtime.platform.rememberAppVersionInfo
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
+import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppDimens
@@ -99,9 +107,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import zhihu.uicomponents.generated.resources.Res
-import zhihu.uicomponents.generated.resources.ic_discord_24dp
 import zhihu.uicomponents.generated.resources.ic_github_24dp
-import zhihu.uicomponents.generated.resources.ic_telegram_24dp
 
 const val SYSTEM_AND_UPDATE_SETTINGS_BACK_BUTTON_TAG = "system_and_update_settings_back_button"
 
@@ -116,6 +122,7 @@ fun SystemAndUpdateSettingsScreen(
     setting: String? = null,
 ) {
     val settings = rememberSettingsStore()
+    val userMessages = rememberUserMessageSink()
     val browserPlatform = rememberZhihuAccountStore().isBrowserPlatform
     val openWebUrl = rememberWebViewUrlOpener()
     val updateState by rememberSystemUpdateState().collectAsState()
@@ -190,8 +197,135 @@ fun SystemAndUpdateSettingsScreen(
             onOpenUrl = { openWebUrl(it) },
         )
 
+        val isReadOnlyLocked = rememberPeaceReadOnlyLocked()
+        val remainingUnlockSeconds = rememberPeaceRemainingUnlockSeconds()
+        val blockedRecords = rememberPeaceBlockedRecords()
+        var showUnlockDialog by remember { mutableStateOf(false) }
+        var showBlockedLogDialog by remember { mutableStateOf(false) }
+
+        SettingItemGroup(title = "阅读保护") {
+            SettingItem(
+                title = { Text("只读保护模式") },
+                description = {
+                    Text(
+                        if (isReadOnlyLocked) {
+                            "已开启 · 已拦截发帖、评论、点赞、举报与外部分享；点按可申请临时解锁"
+                        } else {
+                            val mins = remainingUnlockSeconds / 60L
+                            val secs = remainingUnlockSeconds % 60L
+                            "已临时解锁 · 剩余 $mins 分 $secs 秒后自动恢复（点按可立即重新锁定）"
+                        },
+                    )
+                },
+                icon = {
+                    AppIcon(
+                        imageVector = if (isReadOnlyLocked) Icons.Default.Lock else Icons.Default.LockOpen,
+                        contentDescription = null,
+                    )
+                },
+                onClick = {
+                    if (isReadOnlyLocked) {
+                        showUnlockDialog = true
+                    } else {
+                        PeaceReadOnlyPolicy.relock()
+                        userMessages.showShortMessage("已立即恢复只读保护")
+                    }
+                },
+                settingKey = "peaceReadOnlyProtection",
+            )
+            SettingItem(
+                title = { Text("本次运行拦截记录") },
+                description = {
+                    Text(
+                        if (blockedRecords.isEmpty()) {
+                            "暂无拦截记录（仅保存在内存中，退出应用自动清空）"
+                        } else {
+                            "已拦截 ${blockedRecords.size} 次写入或遥测请求，点按查看详情"
+                        },
+                    )
+                },
+                onClick = { showBlockedLogDialog = true },
+            )
+        }
+
+        if (showBlockedLogDialog) {
+            AppAlertDialog(
+                onDismissRequest = { showBlockedLogDialog = false },
+                title = { Text("本次运行拦截记录") },
+                text = {
+                    Text(
+                        if (blockedRecords.isEmpty()) {
+                            "本次运行尚未拦截到任何写入或遥测请求。"
+                        } else {
+                            blockedRecords.take(15).joinToString("\n") { rec ->
+                                "[${rec.method}] ${rec.target} (${rec.reason})"
+                            }
+                        },
+                    )
+                },
+                confirmButton = {
+                    AppTextButton(
+                        text = SettingsStrings.close,
+                        onClick = { showBlockedLogDialog = false },
+                    )
+                },
+                dismissButton = if (blockedRecords.isNotEmpty()) {
+                    {
+                        AppTextButton(
+                            text = "清空记录",
+                            onClick = {
+                                PeaceReadOnlyPolicy.clearBlockedRecords()
+                                showBlockedLogDialog = false
+                            },
+                        )
+                    }
+                } else {
+                    null
+                },
+            )
+        }
+
+        if (showUnlockDialog) {
+            var countdown by remember { mutableStateOf(PeaceReadOnlyPolicy.CALM_DOWN_SECONDS) }
+            LaunchedEffect(Unit) {
+                while (countdown > 0) {
+                    kotlinx.coroutines.delay(1_000L)
+                    countdown -= 1
+                }
+            }
+            AppAlertDialog(
+                onDismissRequest = { showUnlockDialog = false },
+                title = { Text("临时解除只读保护") },
+                text = {
+                    Text(
+                        if (countdown > 0) {
+                            "为避免冲动互动，请等待 $countdown 秒后再确认。解锁后仅本次运行有效，15 分钟后或重启应用将自动恢复只读保护。"
+                        } else {
+                            "冷静期已结束。临时解锁仅本次运行有效，15 分钟后或重启应用将自动恢复只读保护。"
+                        },
+                    )
+                },
+                confirmButton = {
+                    AppTextButton(
+                        text = "继续保持只读",
+                        onClick = { showUnlockDialog = false },
+                    )
+                },
+                dismissButton = {
+                    AppTextButton(
+                        text = if (countdown > 0) "临时解锁 15 分钟 (${countdown}s)" else "临时解锁 15 分钟",
+                        enabled = countdown == 0,
+                        onClick = {
+                            PeaceReadOnlyPolicy.unlockTemporarily()
+                            showUnlockDialog = false
+                            userMessages.showShortMessage("已临时解锁 15 分钟，到期或重启后自动恢复只读")
+                        },
+                    )
+                },
+            )
+        }
+
         var autoCheckUpdates by rememberSetting(settings, AUTO_CHECK_UPDATES_PREFERENCE_KEY, false)
-        var checkNightlyUpdates by rememberSetting(settings, "checkNightlyUpdates", false)
         SettingItemGroup(title = SettingsStrings.updateChannel) {
             SettingItemWithSwitch(
                 title = { Text(SettingsStrings.autoCheckUpdates) },
@@ -200,14 +334,6 @@ fun SystemAndUpdateSettingsScreen(
                 enabled = !browserPlatform,
                 onCheckedChange = { autoCheckUpdates = it },
                 settingKey = AUTO_CHECK_UPDATES_PREFERENCE_KEY,
-            )
-            SettingItemWithSwitch(
-                title = { Text(SettingsStrings.checkNightlyUpdates) },
-                description = { Text(if (browserPlatform) SettingsStrings.webUpdateChannel else SettingsStrings.checkNightlyUpdatesDescription) },
-                checked = !browserPlatform && checkNightlyUpdates,
-                enabled = !browserPlatform,
-                onCheckedChange = { checkNightlyUpdates = it },
-                settingKey = "checkNightlyUpdates",
             )
             SettingItem(
                 title = { Text("GitHub Token") },
@@ -235,16 +361,8 @@ fun SystemAndUpdateSettingsScreen(
             )
         }
 
-        var allowTelemetry by rememberSetting(settings, "allowTelemetry", true)
         var aigcMarkingEnabled by rememberSetting(settings, AIGC_MARKING_ENABLED_PREFERENCE_KEY, false)
         SettingItemGroup(title = SettingsStrings.privacy) {
-            SettingItemWithSwitch(
-                title = { Text(SettingsStrings.allowTelemetry) },
-                description = { Text(SettingsStrings.telemetryDescription) },
-                checked = allowTelemetry,
-                onCheckedChange = { allowTelemetry = it },
-                settingKey = "allowTelemetry",
-            )
             SettingItemWithSwitch(
                 modifier = Modifier.testTag(SYSTEM_SETTINGS_AIGC_MARKING_TAG),
                 title = { Text(SettingsStrings.aigcMarking) },
@@ -293,14 +411,8 @@ fun SystemAndUpdateSettingsScreen(
             title = SettingsStrings.community,
             footer = { Text(SettingsStrings.communityFooter) },
         ) {
-            CommunityLinkRow(SettingsStrings.discordChannel, SettingsStrings.discordChannelDescription, Res.drawable.ic_discord_24dp) {
-                openWebUrl("https://discord.gg/YCPFZV5XSA")
-            }
-            CommunityLinkRow(SettingsStrings.telegramGroup, SettingsStrings.telegramGroupDescription, Res.drawable.ic_telegram_24dp) {
-                openWebUrl("https://t.me/+_A1Yto6EpyIyODA1")
-            }
             CommunityLinkRow("GitHub issue", SettingsStrings.githubFeedbackDescription, Res.drawable.ic_github_24dp) {
-                openWebUrl("https://github.com/zly2006/zhihu-plus-plus/issues")
+                openWebUrl("${PeaceBrandConfig.GITHUB_REPO_URL}/issues")
             }
         }
     }

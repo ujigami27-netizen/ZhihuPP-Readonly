@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.i18n.ContentStrings
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
 import com.github.zly2006.zhihu.ui.components.AppBottomSheet
 import com.github.zly2006.zhihu.ui.components.AppButton
@@ -70,11 +71,13 @@ internal fun ArticleDoubleTapActionSheet(
                 onClick = { onSelect(AnswerDoubleTapAction.None) },
                 modifier = Modifier.fillMaxWidth(),
             )
-            AppButton(
-                text = ContentStrings.doubleTapUpvote,
-                onClick = { onSelect(AnswerDoubleTapAction.VoteUp) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            if (!rememberPeaceReadOnlyLocked()) {
+                AppButton(
+                    text = ContentStrings.doubleTapUpvote,
+                    onClick = { onSelect(AnswerDoubleTapAction.VoteUp) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             AppButton(
                 text = ContentStrings.doubleTapComments,
                 onClick = { onSelect(AnswerDoubleTapAction.OpenComments) },

@@ -39,6 +39,7 @@ import com.github.zly2006.zhihu.markdown.readingMarkdownStyle
 import com.github.zly2006.zhihu.markdown.rememberDefaultMarkdownMath
 import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.LocalNavigator
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.platform.defaultAnswerSwitchMode
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
@@ -366,14 +367,27 @@ fun ReadingSettingsScreen(
                 ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
                 AnswerDoubleTapAction.None.preferenceValue,
             )
-            val doubleTapAction = AnswerDoubleTapAction.fromPreference(doubleTapPreference)
+            val isReadOnlyLocked = rememberPeaceReadOnlyLocked()
+            val availableDoubleTapActions = remember(isReadOnlyLocked) {
+                if (isReadOnlyLocked) {
+                    AnswerDoubleTapAction.entries.filterNot { it == AnswerDoubleTapAction.VoteUp }
+                } else {
+                    AnswerDoubleTapAction.entries
+                }
+            }
+            val rawDoubleTapAction = AnswerDoubleTapAction.fromPreference(doubleTapPreference)
+            val doubleTapAction = if (rawDoubleTapAction in availableDoubleTapActions) {
+                rawDoubleTapAction
+            } else {
+                AnswerDoubleTapAction.None
+            }
             SettingItemSelect(
                 title = { Text(SettingsStrings.answerDoubleTap) },
                 description = { Text(SettingsStrings.answerDoubleTapDescription) },
-                options = AnswerDoubleTapAction.entries.map { it.label },
-                selectedIndex = AnswerDoubleTapAction.entries.indexOf(doubleTapAction),
+                options = availableDoubleTapActions.map { it.label },
+                selectedIndex = availableDoubleTapActions.indexOf(doubleTapAction).coerceAtLeast(0),
                 onSelect = { index ->
-                    val action = AnswerDoubleTapAction.entries[index]
+                    val action = availableDoubleTapActions[index]
                     doubleTapPreference = action.preferenceValue
                     userMessages.showShortMessage(SettingsStrings.answerDoubleTapChanged(action.label))
                 },

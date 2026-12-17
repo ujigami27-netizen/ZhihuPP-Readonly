@@ -60,6 +60,7 @@ import com.github.zly2006.zhihu.navigation.Notification
 import com.github.zly2006.zhihu.navigation.Person
 import com.github.zly2006.zhihu.navigation.WebPage
 import com.github.zly2006.zhihu.navigation.requestLoginNavigation
+import com.github.zly2006.zhihu.peace.PeaceBrandConfig
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.reading.isReadingPlayerSupported
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
@@ -475,10 +476,10 @@ private fun AccountSettingAboutSection(
         )
         SettingItem(
             title = { Text(ReaderStrings.githubProject) },
-            description = { Text("https://github.com/zly2006/zhihu-plus-plus") },
+            description = { Text(PeaceBrandConfig.GITHUB_REPO_URL) },
             icon = { Icon(painterResource(Res.drawable.ic_github_24dp), null) },
             onClick = {
-                openWebUrl("https://github.com/zly2006/zhihu-plus-plus")
+                openWebUrl(PeaceBrandConfig.GITHUB_REPO_URL)
             },
             endAction = {
                 AppIcon(
@@ -493,7 +494,7 @@ private fun AccountSettingAboutSection(
             description = { Text("AGPL-3.0-only") },
             icon = { Icon(painterResource(Res.drawable.ic_license_24dp), null) },
             onClick = {
-                openWebUrl("https://github.com/zly2006/zhihu-plus-plus/blob/master/LICENSE")
+                openWebUrl(PeaceBrandConfig.GITHUB_LICENSE_URL)
             },
             endAction = {
                 AppIcon(

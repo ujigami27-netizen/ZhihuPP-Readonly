@@ -35,7 +35,7 @@
     <string name="move_up">上移%1$s</string>
     <string name="move_down">下移%1$s</string>
     <string name="startup_screen">启动页</string>
-    <string name="app_name">知乎++</string>
+    <string name="app_name">知乎Peace</string>
     <string name="page_up">上翻页</string>
     <string name="page_down">下翻页</string>
     <string name="block_by_keyword">按关键词屏蔽</string>
@@ -163,7 +163,7 @@
     </plurals>
     <string name="poll_status_detail">%1$s，%2$s</string>
     <string name="pin_poll">想法投票</string>
-    <string name="app_update_post">知乎++新动态</string>
+    <string name="app_update_post">知乎Peace新动态</string>
     <string name="editor_undo">撤销</string>
     <string name="editor_redo">重做</string>
     <string name="editor_heading_level">标题级别</string>

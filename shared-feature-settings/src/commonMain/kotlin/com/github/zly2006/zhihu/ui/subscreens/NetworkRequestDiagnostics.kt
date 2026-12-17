@@ -39,6 +39,7 @@ import com.github.zly2006.zhihu.data.Http403Log
 import com.github.zly2006.zhihu.data.HttpFailureRecord
 import com.github.zly2006.zhihu.data.feedbackText
 import com.github.zly2006.zhihu.i18n.SettingsStrings
+import com.github.zly2006.zhihu.peace.PeaceBrandConfig
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppDialog
 import com.github.zly2006.zhihu.ui.components.AppDimens
@@ -123,7 +124,7 @@ internal fun NetworkRequestDiagnostics(
                     AppTextButton(
                         text = SettingsStrings.reportToDeveloper,
                         modifier = Modifier.testTag("network_diagnostics_feedback"),
-                        onClick = { openUrl("https://github.com/zly2006/zhihu-plus-plus/issues") },
+                        onClick = { openUrl("${PeaceBrandConfig.GITHUB_REPO_URL}/issues") },
                     )
                     Text(SettingsStrings.feedbackInstructions, style = MaterialTheme.typography.bodySmall)
                 }

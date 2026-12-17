@@ -50,6 +50,7 @@ import com.github.zly2006.zhihu.navigation.AndroidArticleNavigationHandoff
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.nlp.KeywordAnalyzerCore
 import com.github.zly2006.zhihu.nlp.KeywordWithWeight
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.runtime.platform.androidUserMessageSink
 import com.github.zly2006.zhihu.theme.ZhihuTheme
 import com.github.zly2006.zhihu.ui.platform.rememberSystemUrlOpener
@@ -205,10 +206,15 @@ actual fun rememberShareActionExecutor(): ShareActionExecutor {
         object : ShareActionExecutor {
             override fun invoke(action: ShareAction, content: NavDestination, shareText: String) {
                 AndroidArticleNavigationHandoff.markOwnClipboardText(shareText)
-                if (action == ShareAction.CopyLink) {
+                if (action == ShareAction.CopyLink || PeaceReadOnlyPolicy.isLocked) {
                     AndroidArticleNavigationHandoff.markClipboardDestination(content)
                     context.clipboardManager.setPrimaryClip(ClipData.newPlainText(WidgetsStrings.link, shareText))
-                    androidUserMessageSink(context).showShortMessage(WidgetsStrings.linkCopied)
+                    val message = if (action == ShareAction.CopyLink) {
+                        WidgetsStrings.linkCopied
+                    } else {
+                        PeaceReadOnlyPolicy.BLOCKED_SHARE_MESSAGE
+                    }
+                    androidUserMessageSink(context).showShortMessage(message)
                 } else {
                     val shareIntent = Intent().apply {
                         this.action = Intent.ACTION_SEND

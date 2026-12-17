@@ -22,6 +22,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import com.github.zly2006.zhihu.peace.PeaceBrandConfig
 import com.github.zly2006.zhihu.platform.SettingsStore
 
 private const val THEME_MODE_PREFERENCE_KEY = "themeMode"
@@ -45,8 +46,8 @@ private val themePreferenceKeys = setOf(
 fun readThemeSnapshot(settings: SettingsStore): ThemeSnapshot = settings.readBatch {
     val mode = getStringOrNull(THEME_MODE_PREFERENCE_KEY)
     ThemeSnapshot(
-        useDynamicColor = getBoolean(USE_DYNAMIC_COLOR_PREFERENCE_KEY, true),
-        customColor = getInt(CUSTOM_THEME_COLOR_PREFERENCE_KEY, 0xFF2196F3.toInt()),
+        useDynamicColor = false,
+        customColor = getInt(CUSTOM_THEME_COLOR_PREFERENCE_KEY, PeaceBrandConfig.BRAND_BLUE_ARGB),
         backgroundColorLight = getInt(BACKGROUND_COLOR_LIGHT_PREFERENCE_KEY, DEFAULT_BACKGROUND_COLOR_LIGHT),
         backgroundColorDark = getInt(BACKGROUND_COLOR_DARK_PREFERENCE_KEY, DEFAULT_BACKGROUND_COLOR_DARK),
         themeMode = ThemeMode.entries.firstOrNull { it.name == mode } ?: ThemeMode.SYSTEM,

@@ -96,7 +96,7 @@ private class AndroidArticleExportEnvironment(
             val contentValues = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "text/html")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Zhihu++")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/${com.github.zly2006.zhihu.peace.PeaceBrandConfig.STORAGE_DIR_NAME}")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
@@ -110,7 +110,7 @@ private class AndroidArticleExportEnvironment(
                 contentValues.clear()
                 contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
                 resolver.update(uri, contentValues, null, null)
-                "Zhihu++/$displayName"
+                "${com.github.zly2006.zhihu.peace.PeaceBrandConfig.STORAGE_DIR_NAME}/$displayName"
             } catch (e: Exception) {
                 resolver.delete(uri, null, null)
                 throw e
@@ -120,7 +120,7 @@ private class AndroidArticleExportEnvironment(
         @Suppress("DEPRECATION")
         val downloadsDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            "Zhihu++",
+            com.github.zly2006.zhihu.peace.PeaceBrandConfig.STORAGE_DIR_NAME,
         )
         if (!downloadsDir.exists() && !downloadsDir.mkdirs()) {
             throw IllegalStateException(DomainStrings.cannotCreateDownloadDirectory)

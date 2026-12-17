@@ -21,6 +21,7 @@ import com.fleeksoft.ksoup.Ksoup
 import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.i18n.AppLocale
 import com.github.zly2006.zhihu.i18n.DomainStrings
+import com.github.zly2006.zhihu.peace.PeaceBrandConfig
 import io.ktor.client.HttpClient
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -28,7 +29,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 const val ARTICLE_EXPORT_TEMPLATE_ASSET = "article_export_template.html"
-const val ARTICLE_EXPORT_GITHUB_URL = "https://github.com/zly2006/zhihu-plus-plus"
+const val ARTICLE_EXPORT_GITHUB_URL = PeaceBrandConfig.GITHUB_REPO_URL
 const val ARTICLE_EXPORT_IMAGE_WIDTH_KEY = "articleExportImageWidth"
 
 /** 模板 body 单侧内边距，同时用于计算渲染视口。 */

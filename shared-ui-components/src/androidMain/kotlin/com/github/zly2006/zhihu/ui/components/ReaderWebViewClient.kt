@@ -35,6 +35,7 @@ import com.github.zly2006.zhihu.account.webViewFailureObserver
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.resolveNavigationUrl
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.runtime.platform.androidUserMessageSink
 
@@ -180,6 +181,10 @@ fun WebView.setupWebViewClient(onPageFinished: ((String) -> Unit)? = null) {
                     "mailto", "sms" -> Intent.ACTION_SENDTO
                     "tel" -> Intent.ACTION_DIAL
                     else -> return true
+                }
+                if (PeaceReadOnlyPolicy.isLocked) {
+                    androidUserMessageSink(context).showShortMessage(PeaceReadOnlyPolicy.BLOCKED_EXTERNAL_SCHEME_MESSAGE)
+                    return true
                 }
                 runCatching { context.startActivity(Intent(action, uri)) }
                     .onFailure { androidUserMessageSink(context).showShortMessage(WidgetsStrings.noLinkHandler) }

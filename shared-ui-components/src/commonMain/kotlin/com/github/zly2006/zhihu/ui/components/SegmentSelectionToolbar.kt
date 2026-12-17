@@ -40,6 +40,7 @@ import com.github.zly2006.zhihu.markdown.SEGMENT_SELECTION_BLOCK_ATTRIBUTE
 import com.github.zly2006.zhihu.markdown.SegmentSelectionRange
 import com.github.zly2006.zhihu.markdown.expandPlainTextSegmentSelection
 import com.github.zly2006.zhihu.markdown.validatePlainTextSegmentSelection
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.util.SegmentHighlightSpan
 import com.hrm.markdown.parser.ast.ContainerNode
 import com.hrm.markdown.parser.ast.Document
@@ -123,18 +124,23 @@ fun SegmentSelectionToolbar(
         onDismissRequest = actions::dismiss,
         properties = hrmSelectionToolbarPopupProperties,
     ) {
+        val peaceReadOnlyLocked = rememberPeaceReadOnlyLocked()
         SegmentSelectionMenu(
             actions = buildSegmentSelectionMenuActions(
                 selectedText = info.text,
                 liked = containing?.meta?.isLike == true,
                 onCopy = actions::copySelection,
                 onSelectAll = actions::selectAll,
-                onLike = { createAndFinish(openCommentEditor = false) },
-                onComment = { createAndFinish(openCommentEditor = true) },
-                onCancelLike = onCancelLike?.let { cancel ->
-                    { _ ->
-                        actions.dismiss()
-                        cancel(range)
+                onLike = if (peaceReadOnlyLocked) null else { _ -> createAndFinish(openCommentEditor = false) },
+                onComment = if (peaceReadOnlyLocked) null else { _ -> createAndFinish(openCommentEditor = true) },
+                onCancelLike = if (peaceReadOnlyLocked) {
+                    null
+                } else {
+                    onCancelLike?.let { cancel ->
+                        { _ ->
+                            actions.dismiss()
+                            cancel(range)
+                        }
                     }
                 },
             ),

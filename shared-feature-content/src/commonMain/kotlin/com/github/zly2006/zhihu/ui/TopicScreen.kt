@@ -49,6 +49,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Share
@@ -88,6 +89,7 @@ import com.github.zly2006.zhihu.i18n.ContentStrings
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.navigation.WritePin
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.runtime.environment.rememberPageEnvironment
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
@@ -245,7 +247,10 @@ fun TopicScreen(topic: Topic) {
                                     val loadedTopic = topic.copy(name = viewModel.detail?.name ?: topic.name)
                                     handleShareAction(loadedTopic, settings, executeShareAction) { showShareDialog = true }
                                 },
-                            ) { AppIcon(Icons.Default.Share, contentDescription = ContentStrings.share) }
+                            ) {
+                                val locked = rememberPeaceReadOnlyLocked()
+                                AppIcon(if (locked) Icons.Default.ContentCopy else Icons.Default.Share, contentDescription = if (locked) ContentStrings.copyLink else ContentStrings.share)
+                            }
                         },
                         windowInsets = WindowInsets(0, 0, 0, 0),
                     )
@@ -508,14 +513,16 @@ private fun TopicHeader(
                     Text(if (isFollowing) ContentStrings.following else ContentStrings.followTopic)
                 }
             }
-            AppOutlinedButton(
-                onClick = onWritePin,
-                enabled = detail?.topicId != null,
-                modifier = Modifier.width(IntrinsicSize.Max).testTag(TOPIC_WRITE_PIN_BUTTON_TAG),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ) {
-                Text(ContentStrings.writePin)
+            if (!rememberPeaceReadOnlyLocked()) {
+                AppOutlinedButton(
+                    onClick = onWritePin,
+                    enabled = detail?.topicId != null,
+                    modifier = Modifier.width(IntrinsicSize.Max).testTag(TOPIC_WRITE_PIN_BUTTON_TAG),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ) {
+                    Text(ContentStrings.writePin)
+                }
             }
         }
     }

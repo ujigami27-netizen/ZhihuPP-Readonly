@@ -3,8 +3,8 @@
     <string name="ad_label">Ad</string>
     <string name="ad_with_action">%1$s Ad</string>
     <string name="app_author">Developer</string>
-    <string name="app_author_badge">Zhihu++ developer</string>
-    <string name="app_name">Zhihu++</string>
+    <string name="app_author_badge">ZhihuPeace developer</string>
+    <string name="app_name">ZhihuPeace</string>
     <string name="compact_billions">%1$sB</string>
     <string name="compact_millions">%1$sM</string>
     <string name="compact_ten_thousands">%1$s × 10,000</string>

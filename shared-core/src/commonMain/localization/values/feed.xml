@@ -4,7 +4,7 @@
     <string name="active_filters">Filters · %1$d</string>
     <string name="activity_read">Activity read</string>
     <string name="activity_unavailable">Activity is unavailable. You can still browse recommendations.</string>
-    <string name="app_updates">What’s new in Zhihu++</string>
+    <string name="app_updates">What’s new in ZhihuPeace</string>
     <string name="appearance_notice">Switch between Miuix and M3E</string>
     <string name="apply_filters">Apply filters</string>
     <string name="ask_question">Ask a question</string>
@@ -56,7 +56,7 @@
     <string name="enter_query">Enter a search term</string>
     <string name="expand">Expand</string>
     <string name="expanded">Expanded</string>
-    <string name="feedback_poll">Help shape the future of Zhihu++</string>
+    <string name="feedback_poll">Help shape the future of ZhihuPeace</string>
     <string name="filter_results">Filter search results</string>
     <string name="filters">Filters</string>
     <string name="follow">Follow</string>

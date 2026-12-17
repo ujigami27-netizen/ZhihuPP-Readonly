@@ -81,6 +81,7 @@ import com.github.zly2006.zhihu.markdown.rememberMarkdownSearchState
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.LocalNavigator
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.runtime.environment.rememberPageEnvironment
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
@@ -324,7 +325,7 @@ fun ArticleScreen(
             }
 
             AnswerDoubleTapAction.VoteUp -> {
-                upVoteFromDoubleTap()
+                if (!PeaceReadOnlyPolicy.isLocked) upVoteFromDoubleTap()
             }
 
             AnswerDoubleTapAction.OpenComments -> {

@@ -129,8 +129,8 @@
     <string name="init_failed">Could not initialize local notifications. Check device storage and system support.</string>
     <string name="update_failed">Could not update local notifications. Try again later.</string>
     <string name="subscription_save_failed">Could not save local notification subscriptions. Try again later.</string>
-    <string name="system_settings_hint">Find Zhihu++ notifications in your system settings</string>
-    <string name="system_settings_failed">Could not open notification settings. Find Zhihu++ notifications in your system settings.</string>
+    <string name="system_settings_hint">Find ZhihuPeace notifications in your system settings</string>
+    <string name="system_settings_failed">Could not open notification settings. Find ZhihuPeace notifications in your system settings.</string>
     <string name="permission_request_failed">Could not request notification permission. Check your system settings.</string>
     <string name="delivery_pending">The system has not confirmed notification submission. It will be checked again later.</string>
     <string name="running_poll_failed">The in-app notification check failed. It will retry later.</string>
@@ -158,11 +158,11 @@
     <string name="background_poll_failed">Background check failed. Retrying later.</string>
     <string name="new_notification">You have a new notification</string>
     <string name="tap_details">Tap to view details</string>
-    <string name="app_name">Zhihu++</string>
+    <string name="app_name">ZhihuPeace</string>
     <string name="windows_availability">New messages are checked only while the app is running. Delivered notifications can launch the app after it exits. Visibility depends on Windows notification settings and Do Not Disturb.</string>
-    <string name="windows_permission_hint">Allow Zhihu++ notifications in Windows settings</string>
+    <string name="windows_permission_hint">Allow ZhihuPeace notifications in Windows settings</string>
     <string name="host_closed">The notification host is closed</string>
-    <string name="windows_settings_hint">Open Windows Settings → System → Notifications, find Zhihu++, and allow notifications</string>
+    <string name="windows_settings_hint">Open Windows Settings → System → Notifications, find ZhihuPeace, and allow notifications</string>
     <string name="windows_unconnected">This installation or window has not connected Windows notifications</string>
     <string name="linux_service_lost">The connected desktop notification service is unavailable. Check your desktop session and restart the app. Notifications cannot launch the app after it exits.</string>
     <string name="linux_withdraw_failed">Some notifications could not be withdrawn. Clear them in the desktop notification center. Clicks are supported only while the app is running.</string>
@@ -171,7 +171,7 @@
     <string name="receipt_exists">The notification receipt already exists</string>
     <string name="withdrawn">Notification withdrawn</string>
     <string name="linux_service_changed">The desktop notification service changed. Restart the app.</string>
-    <string name="linux_notification_title">Zhihu++: %1$s</string>
+    <string name="linux_notification_title">ZhihuPeace: %1$s</string>
     <string name="new_message">You have a new message. Click to view.</string>
     <string name="view">View</string>
     <string name="linux_delivery_rejected">The desktop notification service did not accept the notification</string>
@@ -189,7 +189,7 @@
     <string name="apple_new_message">You have a new message. Tap to view.</string>
     <string name="apple_delivery_error">The system rejected the local notification (%1$d)</string>
     <string name="apple_unavailable">Apple system notifications are unavailable in this app</string>
-    <string name="macos_settings_hint">macOS provides no public notification-settings link. Open System Settings → Notifications → Zhihu++.</string>
+    <string name="macos_settings_hint">macOS provides no public notification-settings link. Open System Settings → Notifications → ZhihuPeace.</string>
     <string name="settings_unavailable">System settings are unavailable</string>
     <string name="settings_open_failed">Could not open system settings for this app</string>
     <string name="jvm_connecting">Connecting to the desktop notification service</string>

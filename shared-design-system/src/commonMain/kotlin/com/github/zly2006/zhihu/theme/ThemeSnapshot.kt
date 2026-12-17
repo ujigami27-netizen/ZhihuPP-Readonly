@@ -19,13 +19,14 @@ package com.github.zly2006.zhihu.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.github.zly2006.zhihu.peace.PeaceBrandConfig
 
 const val DEFAULT_BACKGROUND_COLOR_LIGHT = 0xFFFFFFFF.toInt()
 const val DEFAULT_BACKGROUND_COLOR_DARK = 0xFF121212.toInt()
 
 data class ThemeSnapshot(
-    val useDynamicColor: Boolean = true,
-    val customColor: Int = 0xFF2196F3.toInt(),
+    val useDynamicColor: Boolean = false,
+    val customColor: Int = PeaceBrandConfig.BRAND_BLUE_ARGB,
     val backgroundColorLight: Int = DEFAULT_BACKGROUND_COLOR_LIGHT,
     val backgroundColorDark: Int = DEFAULT_BACKGROUND_COLOR_DARK,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,

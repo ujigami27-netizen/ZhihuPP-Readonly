@@ -79,7 +79,7 @@ enum class ThemePaletteStyle(
         preferred.takeIf { it in supportedColorSpecs } ?: supportedColorSpecs.last()
 
     companion object {
-        val Default: ThemePaletteStyle = EXPRESSIVE
+        val Default: ThemePaletteStyle = FIDELITY
 
         fun fromName(name: String?): ThemePaletteStyle = entries.firstOrNull { it.name == name } ?: Default
     }

@@ -51,6 +51,7 @@ import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.Question
 import com.github.zly2006.zhihu.navigation.Topic
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.platform.SettingsStore
 
 /** 分享只分发动作；窗口、拖拽、返回、inset 和页面覆盖隐藏由共享弹层负责。 */
@@ -176,6 +177,10 @@ fun handleShareAction(
     onShowDialog: () -> Unit,
 ) {
     val shareText = getShareText(content) ?: return
+    if (PeaceReadOnlyPolicy.isLocked) {
+        executeShareAction(ShareAction.CopyLink, content, shareText)
+        return
+    }
     when (settings.getString("shareActionMode", "ask")) {
         "copy" -> executeShareAction(ShareAction.CopyLink, content, shareText)
         "share" -> executeShareAction(ShareAction.DirectShare, content, shareText)

@@ -276,6 +276,7 @@ private fun CommentItemMoreMenu(
     onReport: (() -> Unit)?,
     onViewContent: (() -> Unit)?,
 ) {
+    if (onDelete == null && onReport == null && onViewContent == null) return
     var expanded by remember(tagPrefix, id) { mutableStateOf(false) }
     AppMoreMenu(
         expanded = expanded,
@@ -373,8 +374,10 @@ internal fun CommentItemActions(
             modifier = if (maxWidth < minimumWidth) Modifier.horizontalScroll(rememberScrollState()) else Modifier,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CommentItemMoreMenu(id, tagPrefix, deleteEnabled, onDelete, onReport, onViewContent)
-            Spacer(Modifier.width(AppDimens.Space4))
+            if (onDelete != null || onReport != null || onViewContent != null) {
+                CommentItemMoreMenu(id, tagPrefix, deleteEnabled, onDelete, onReport, onViewContent)
+                Spacer(Modifier.width(AppDimens.Space4))
+            }
             AppButton(
                 onClick = { onLike?.invoke() },
                 enabled = onLike != null,

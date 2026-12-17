@@ -45,6 +45,7 @@ import com.github.zly2006.zhihu.navigation.HotList
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.MyCollections
 import com.github.zly2006.zhihu.navigation.OnlineHistory
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
@@ -324,33 +325,35 @@ fun NavigationSettingsScreen(
                 settingKey = PAGE_TRANSITION_PREFERENCE_KEY,
             )
 
-            var commentStyle by rememberSetting(settings, COMMENT_STYLE_PREFERENCE_KEY, COMMENT_STYLE_DEFAULT)
-            SettingItemWithSwitch(
-                title = { Text(SettingsStrings.compactCommentInput) },
-                description = { Text(SettingsStrings.compactCommentInputDescription) },
-                checked = commentStyle == COMMENT_STYLE_COMPACT,
-                onCheckedChange = { commentStyle = if (it) COMMENT_STYLE_COMPACT else COMMENT_STYLE_DEFAULT },
-                settingKey = COMMENT_STYLE_PREFERENCE_KEY,
-                modifier = Modifier.testTag("appearanceSettings.commentStyle"),
-            )
+            if (!rememberPeaceReadOnlyLocked()) {
+                var commentStyle by rememberSetting(settings, COMMENT_STYLE_PREFERENCE_KEY, COMMENT_STYLE_DEFAULT)
+                SettingItemWithSwitch(
+                    title = { Text(SettingsStrings.compactCommentInput) },
+                    description = { Text(SettingsStrings.compactCommentInputDescription) },
+                    checked = commentStyle == COMMENT_STYLE_COMPACT,
+                    onCheckedChange = { commentStyle = if (it) COMMENT_STYLE_COMPACT else COMMENT_STYLE_DEFAULT },
+                    settingKey = COMMENT_STYLE_PREFERENCE_KEY,
+                    modifier = Modifier.testTag("appearanceSettings.commentStyle"),
+                )
 
-            var shareActionMode by rememberSetting(settings, "shareActionMode", "ask")
-            val shareActionOptions = listOf(
-                "ask" to SettingsStrings.ask,
-                "copy" to SettingsStrings.copyLink,
-                "share" to if (platformName == "Android") SettingsStrings.androidShare else SettingsStrings.systemShare,
-            )
-            SettingItemSelect(
-                title = { Text(SettingsStrings.shareAction) },
-                options = shareActionOptions.map { it.second },
-                selectedIndex = shareActionOptions.indexOfFirst { it.first == shareActionMode },
-                onSelect = { index ->
-                    val (mode, label) = shareActionOptions[index]
-                    shareActionMode = mode
-                    userMessages.showShortMessage(SettingsStrings.settingChanged(label))
-                },
-                settingKey = "shareAction",
-            )
+                var shareActionMode by rememberSetting(settings, "shareActionMode", "ask")
+                val shareActionOptions = listOf(
+                    "ask" to SettingsStrings.ask,
+                    "copy" to SettingsStrings.copyLink,
+                    "share" to if (platformName == "Android") SettingsStrings.androidShare else SettingsStrings.systemShare,
+                )
+                SettingItemSelect(
+                    title = { Text(SettingsStrings.shareAction) },
+                    options = shareActionOptions.map { it.second },
+                    selectedIndex = shareActionOptions.indexOfFirst { it.first == shareActionMode },
+                    onSelect = { index ->
+                        val (mode, label) = shareActionOptions[index]
+                        shareActionMode = mode
+                        userMessages.showShortMessage(SettingsStrings.settingChanged(label))
+                    },
+                    settingKey = "shareAction",
+                )
+            }
         }
 
         SettingItemGroup(title = SettingsStrings.search) {

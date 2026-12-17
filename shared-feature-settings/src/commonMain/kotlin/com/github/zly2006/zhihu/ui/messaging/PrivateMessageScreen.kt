@@ -101,6 +101,7 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Notification
 import com.github.zly2006.zhihu.navigation.WebPage
 import com.github.zly2006.zhihu.navigation.resolveNavigationUrl
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.runtime.environment.rememberNotificationEnvironment
 import com.github.zly2006.zhihu.runtime.platform.rememberNotificationSettingsStore
@@ -242,20 +243,22 @@ fun PrivateMessageScreen(destination: Notification.Message) {
                             modifier = Modifier.weight(1f).testTag("private_message_delete_selected"),
                             contentColor = skin.error,
                         )
-                        AppTextButton(
-                            text = CommentsStrings.report,
-                            onClick = {
-                                if (reportUrl != null && accountStore.client === accountClient) {
-                                    selectedIds = null
-                                    navigator.onNavigate(WebPage(reportUrl))
-                                }
-                            },
-                            enabled = reportUrl != null && !viewModel.isMutating,
-                            modifier = Modifier.weight(1f).testTag("private_message_report_selected"),
-                        )
+                        if (!rememberPeaceReadOnlyLocked()) {
+                            AppTextButton(
+                                text = CommentsStrings.report,
+                                onClick = {
+                                    if (reportUrl != null && accountStore.client === accountClient) {
+                                        selectedIds = null
+                                        navigator.onNavigate(WebPage(reportUrl))
+                                    }
+                                },
+                                enabled = reportUrl != null && !viewModel.isMutating,
+                                modifier = Modifier.weight(1f).testTag("private_message_report_selected"),
+                            )
+                        }
                     }
                 }
-            } else {
+            } else if (!rememberPeaceReadOnlyLocked()) {
                 PrivateMessageComposer(draft, viewModel.isSending) {
                     val content = draft.text.toString()
                     coroutineScope.launch {
@@ -337,12 +340,13 @@ fun PrivateMessageScreen(destination: Notification.Message) {
     }
     messageActionsFor?.let { target ->
         key(target.stableId) {
+            val isReadOnlyLocked = rememberPeaceReadOnlyLocked()
             PrivateMessageActionsSheet(
                 message = target,
-                canWithdraw = target.canWithdraw(selfId, nowEpochSeconds),
+                canWithdraw = !isReadOnlyLocked && target.canWithdraw(selfId, nowEpochSeconds),
                 actionsEnabled = !viewModel.isMutating,
                 onDismiss = { messageActionsFor = null },
-                canReport = privateMessageReportUrl(listOf(target), destination.peerId, viewModel.peer, selfId) != null,
+                canReport = !isReadOnlyLocked && privateMessageReportUrl(listOf(target), destination.peerId, viewModel.peer, selfId) != null,
                 onCopy = { text ->
                     if (accountStore.client === accountClient) clipboard(NotificationsStrings.privateContentLabel, text)
                 },

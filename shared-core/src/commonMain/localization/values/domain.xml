@@ -5,7 +5,7 @@
     <string name="linux_delivery_email">Share by email</string>
     <string name="linux_delivery_files">Show in file manager</string>
     <string name="linux_delivery_cancel">Cancel</string>
-    <string name="linux_delivery_email_requested">The desktop accepted the email compose request. Review the draft and attachment in your email app; nothing has been sent by Zhihu++.</string>
+    <string name="linux_delivery_email_requested">The desktop accepted the email compose request. Review the draft and attachment in your email app; nothing has been sent by ZhihuPeace.</string>
     <string name="linux_delivery_files_requested">Requested the file manager to show: %1$s. The file has not been shared.</string>
     <string name="linux_delivery_email_failed">The desktop could not open an email draft. A working Email portal and attachment-capable email app are required. You can save the image instead.</string>
     <string name="linux_delivery_files_failed">The desktop could not show the file. A file manager implementing org.freedesktop.FileManager1 is required. You can save the image instead.</string>

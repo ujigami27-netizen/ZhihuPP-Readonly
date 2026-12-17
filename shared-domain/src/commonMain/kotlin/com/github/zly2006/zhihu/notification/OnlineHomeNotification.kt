@@ -145,30 +145,11 @@ class OnlineHomeNotificationRepository(
 ) {
     private val refreshMutex = Mutex()
 
+    @Suppress("UNUSED_PARAMETER")
     suspend fun load(
         versionName: String,
         httpClient: HttpClient,
-    ): List<OnlineHomeNotification> = refreshMutex.withLock {
-        val now = Clock.System.now().toEpochMilliseconds()
-        val response = httpClient
-            .get(ZHIHU_PLUS_PLUS_HOME_NOTIFICATIONS_URL) {
-                parameter("version", versionName)
-            }.raiseForStatus()
-            .body<OnlineHomeNotificationResponse>()
-        val readUuids = settings.getStringSet(HOME_NOTIFICATION_READ_UUIDS_PREFERENCE_KEY, emptySet())
-        response
-            .notifications
-            .asSequence()
-            .filter {
-                it.expiresAt > now &&
-                    it.uuid.matches(homeNotificationUuidPattern) &&
-                    it.title.isNotBlank() &&
-                    it.dismiss.isNotBlank() &&
-                    (it.accept == null || (it.accept.text.isNotBlank() && it.accept.action != null))
-            }.distinctBy { it.uuid }
-            .filterNot { it.uuid in readUuids }
-            .toList()
-    }
+    ): List<OnlineHomeNotification> = emptyList()
 
     fun markRead(notification: OnlineHomeNotification) {
         val readUuids = settings.getStringSet(HOME_NOTIFICATION_READ_UUIDS_PREFERENCE_KEY, emptySet())

@@ -30,6 +30,7 @@ import com.github.zly2006.zhihu.i18n.DomainStrings
 import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.SegmentCommentHolder
+import com.github.zly2006.zhihu.peace.PeaceNetworkGuard
 import com.github.zly2006.zhihu.util.DisplayFailure
 import com.github.zly2006.zhihu.util.signZhihuFetchRequest
 import com.github.zly2006.zhihu.viewmodel.CommentItem
@@ -45,6 +46,7 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
@@ -202,6 +204,7 @@ abstract class BaseCommentViewModel(
                     if (owner.isCurrent) acceptComment(comment, client)
                 } else {
                     owner.accountStore.commentIdentities.sendAs(owner, sender) { client, cookies ->
+                        PeaceNetworkGuard.checkRequestAllowed(url, HttpMethod.Post)
                         val response = client.post(url) {
                             requestBody()
                             signZhihuFetchRequest(cookies)

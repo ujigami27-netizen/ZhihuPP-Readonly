@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,21 +104,23 @@ fun SegmentActionSheetContent(state: SegmentActionSheetState, sheetState: AppBot
             ) {
                 val actionColors = ButtonDefaults.filledTonalButtonColors()
                 val actionColor = appPageActionColor()
-                AppButton(
-                    onClick = state.onLikeClick,
-                    modifier = Modifier.weight(1f),
-                    containerColor = actionColors.containerColor,
-                    contentColor = actionColors.contentColor,
-                ) {
-                    AppIcon(
-                        imageVector = if (highlight.meta.isLike) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                        contentDescription = if (highlight.meta.isLike) WidgetsStrings.unlike else WidgetsStrings.like,
-                        tint = if (highlight.meta.isLike) actionColors.contentColor else actionColor,
-                    )
-                    Text(
-                        text = highlight.meta.likeCount.toString(),
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
+                if (!rememberPeaceReadOnlyLocked()) {
+                    AppButton(
+                        onClick = state.onLikeClick,
+                        modifier = Modifier.weight(1f),
+                        containerColor = actionColors.containerColor,
+                        contentColor = actionColors.contentColor,
+                    ) {
+                        AppIcon(
+                            imageVector = if (highlight.meta.isLike) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                            contentDescription = if (highlight.meta.isLike) WidgetsStrings.unlike else WidgetsStrings.like,
+                            tint = if (highlight.meta.isLike) actionColors.contentColor else actionColor,
+                        )
+                        Text(
+                            text = highlight.meta.likeCount.toString(),
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
                 }
                 AppButton(
                     onClick = state.onCommentClick,

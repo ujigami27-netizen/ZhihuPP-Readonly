@@ -125,7 +125,7 @@
     <string name="copy_markdown">复制 Markdown</string>
     <string name="export_with_comments">带评论导出</string>
     <string name="export_image_with_comments">导出图片（含评论）</string>
-    <string name="export_project_footer">在导出底部加入知乎++开源项目说明</string>
+    <string name="export_project_footer">在导出底部加入知乎Peace开源项目说明</string>
     <string name="exporting">导出中...</string>
     <string name="select_collection">选择收藏夹</string>
     <string name="activity">动态</string>

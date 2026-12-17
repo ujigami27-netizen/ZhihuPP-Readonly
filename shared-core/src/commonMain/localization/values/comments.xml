@@ -134,7 +134,7 @@
     <string name="comment_guidelines">Comment guidelines</string>
     <string name="comment_guidelines_topic">Only post comments related to the current answer or thought. Unrelated comments will be ignored and serious violations may result in a block.</string>
     <string name="acknowledge_guidelines">I understand and agree</string>
-    <string name="comment_guidelines_feedback">Do not submit bug reports or feature requests on Zhihu. All feedback is handled exclusively on GitHub Issues, not in chat groups or comments on the Zhihu++ author’s answers or thoughts.</string>
+    <string name="comment_guidelines_feedback">Do not submit bug reports or feature requests on Zhihu. All feedback is handled exclusively on GitHub Issues, not in chat groups or comments on the ZhihuPeace author’s answers or thoughts.</string>
     <string name="recording_read_failed">Could not read the recording</string>
     <string name="recording_too_short">The recording is too short</string>
     <string name="recording_start_failed">Could not start recording</string>

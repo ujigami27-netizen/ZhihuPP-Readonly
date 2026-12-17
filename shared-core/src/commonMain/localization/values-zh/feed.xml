@@ -4,7 +4,7 @@
     <string name="active_filters">筛选 · %1$d</string>
     <string name="activity_read">动态已读</string>
     <string name="activity_unavailable">动态暂时不可用，推荐内容仍可浏览</string>
-    <string name="app_updates">知乎++新动态</string>
+    <string name="app_updates">知乎Peace新动态</string>
     <string name="appearance_notice">可切换 Miuix 或 M3E 皮肤</string>
     <string name="apply_filters">应用筛选</string>
     <string name="ask_question">提问题</string>
@@ -55,7 +55,7 @@
     <string name="enter_query">请输入搜索内容</string>
     <string name="expand">展开</string>
     <string name="expanded">已展开</string>
-    <string name="feedback_poll">请给未来的知乎++提出建议</string>
+    <string name="feedback_poll">请给未来的知乎Peace提出建议</string>
     <string name="filter_results">筛选搜索结果</string>
     <string name="filters">筛选</string>
     <string name="follow">关注</string>

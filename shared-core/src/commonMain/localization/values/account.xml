@@ -8,7 +8,7 @@
     <string name="delete">Delete</string>
     <string name="clear">Clear</string>
     <string name="read">Read</string>
-    <string name="login_title">Sign in to Zhihu++</string>
+    <string name="login_title">Sign in to ZhihuPeace</string>
     <string name="login_phone">Phone number</string>
     <string name="login_qr">QR code</string>
     <string name="login_web_fallback">Web sign-in</string>
@@ -18,7 +18,7 @@
     <string name="login_success">Signed in</string>
     <string name="login_welcome">Welcome back, %1$s</string>
     <string name="login_before_start">Before you start</string>
-    <string name="login_notice_intro">Zhihu++ is maintained by the open-source community and is not affiliated with Zhihu. Expand and read each notice below before deciding whether to continue.</string>
+    <string name="login_notice_intro">ZhihuPeace is maintained by the open-source community and is not affiliated with Zhihu. Expand and read each notice below before deciding whether to continue.</string>
     <string name="login_notice_progress">Read %1$d of %2$d notices</string>
     <string name="login_agree_notices">I have read and agree to the notices above</string>
     <string name="expanded">Expanded</string>

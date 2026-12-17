@@ -37,7 +37,7 @@
     <string name="move_up">Move %1$s up</string>
     <string name="move_down">Move %1$s down</string>
     <string name="startup_screen">Startup screen</string>
-    <string name="app_name">Zhihu++</string>
+    <string name="app_name">ZhihuPeace</string>
     <string name="page_up">Page up</string>
     <string name="page_down">Page down</string>
     <string name="block_by_keyword">Block by keyword</string>
@@ -167,7 +167,7 @@
     </plurals>
     <string name="poll_status_detail">%1$s, %2$s</string>
     <string name="pin_poll">Post poll</string>
-    <string name="app_update_post">Zhihu++ update</string>
+    <string name="app_update_post">ZhihuPeace update</string>
     <string name="editor_undo">Undo</string>
     <string name="editor_redo">Redo</string>
     <string name="editor_heading_level">Heading level</string>

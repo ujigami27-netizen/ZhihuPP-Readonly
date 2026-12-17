@@ -5,7 +5,7 @@
     <string name="linux_delivery_email">用邮件分享</string>
     <string name="linux_delivery_files">在文件管理器显示</string>
     <string name="linux_delivery_cancel">取消</string>
-    <string name="linux_delivery_email_requested">桌面已接受创建邮件草稿的请求。请在邮件应用核对草稿和附件，知乎++未发送任何邮件。</string>
+    <string name="linux_delivery_email_requested">桌面已接受创建邮件草稿的请求。请在邮件应用核对草稿和附件，知乎Peace未发送任何邮件。</string>
     <string name="linux_delivery_files_requested">已请求文件管理器显示：%1$s，文件尚未分享。</string>
     <string name="linux_delivery_email_failed">桌面未能打开邮件草稿，需要可用的 Email portal 和支持附件的邮件应用。你也可以改用保存图片。</string>
     <string name="linux_delivery_files_failed">桌面未能显示文件，需要支持 org.freedesktop.FileManager1 的文件管理器。你也可以改用保存图片。</string>

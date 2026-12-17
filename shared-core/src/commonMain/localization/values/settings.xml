@@ -344,10 +344,10 @@
     <string name="web_danger_zone">Local app data</string>
     <string name="web_delete_title">Delete app</string>
     <string name="web_delete_description">Stop the app and delete its saved accounts, sign-in credentials, settings, drafts, history, filter rules, models and downloaded files. This is not just a cache cleanup.</string>
-    <string name="web_delete_warning">Deletes this website’s Zhihu++ resources and notification records, plus saved accounts, sign-in credentials, settings, drafts, history, filter and recommendation databases, and NLP models shared by Zhihu++ on this browser origin. Tabs sharing these data will stop. Your Zhihu website login, server-side data, other apps and files already saved to disk are not deleted.</string>
+    <string name="web_delete_warning">Deletes this website’s ZhihuPeace resources and notification records, plus saved accounts, sign-in credentials, settings, drafts, history, filter and recommendation databases, and NLP models shared by ZhihuPeace on this browser origin. Tabs sharing these data will stop. Your Zhihu website login, server-side data, other apps and files already saved to disk are not deleted.</string>
     <string name="web_delete_continue">Review permanent deletion</string>
     <string name="web_delete_final_title">Permanently delete all local app data?</string>
-    <string name="web_delete_final_warning">Back up anything you need before continuing. This cannot be undone. Close older Zhihu++ tabs first; blocked or partially completed deletion will stay paused and can be retried. The app stays disabled after deletion, retaining only a data-free safety marker until you explicitly enable it again. Browser permissions and any installed PWA icon must be removed using your browser or system.</string>
+    <string name="web_delete_final_warning">Back up anything you need before continuing. This cannot be undone. Close older ZhihuPeace tabs first; blocked or partially completed deletion will stay paused and can be retried. The app stays disabled after deletion, retaining only a data-free safety marker until you explicitly enable it again. Browser permissions and any installed PWA icon must be removed using your browser or system.</string>
     <string name="web_delete_confirm">Delete all app data</string>
     <string name="web_delete_unavailable">This browser cannot safely coordinate complete deletion. Use its site-data controls instead, checking their scope before deleting any data.</string>
     <string name="web_version_active">Version %1$s is running</string>
@@ -420,13 +420,13 @@
     <string name="discord_channel">Discord channel</string>
     <string name="discord_channel_description">Please use the my-other-apps/zhihu-plus-plus channel</string>
     <string name="telegram_group">Telegram group (Hydrogen)</string>
-    <string name="telegram_group_description">A group for Hydrogen, another Zhihu client. Zhihu++ discussions are welcome too</string>
+    <string name="telegram_group_description">A group for Hydrogen, another Zhihu client. ZhihuPeace discussions are welcome too</string>
     <string name="github_feedback_description">Open an issue to discuss features or report problems</string>
     <string name="nightly_version">Nightly %1$s</string>
     <string name="stable_version">Stable %1$s</string>
     <string name="open_download_page">Go to download page</string>
     <string name="download_update">Download update</string>
-    <string name="app_name">Zhihu++</string>
+    <string name="app_name">ZhihuPeace</string>
     <string name="checking_updates">Checking for updates</string>
     <string name="already_latest">You are up to date</string>
     <string name="update_available">Update available</string>
@@ -439,7 +439,7 @@
     <string name="install_failed">Installation failed</string>
     <string name="check_updates">Check for updates</string>
     <string name="auto_check_updates">Automatically check for updates</string>
-    <string name="auto_check_updates_description">Periodically check redenmc.com on startup, falling back to GitHub Releases. Notify me without downloading updates.</string>
+    <string name="auto_check_updates_description">Periodically check GitHub Releases for new ZhihuPeace versions on startup. Notify me without downloading updates.</string>
     <string name="web_auto_check_updates_description">The web app checks only this site for updates. This switch has no effect here.</string>
     <string name="checking">Checking…</string>
     <string name="download_in_progress">Downloading…</string>

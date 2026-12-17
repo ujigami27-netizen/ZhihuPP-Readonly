@@ -29,6 +29,7 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.github.zly2006.zhihu.account.ZhihuAccountClient
 import com.github.zly2006.zhihu.i18n.DomainStrings
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.util.resolveArticleExportImageMimeType
 import io.ktor.client.request.get
 import io.ktor.client.statement.readRawBytes
@@ -48,7 +49,7 @@ fun saveBitmapToGallery(
         context = context,
         displayName = displayName,
         mimeType = "image/jpeg",
-        relativePath = Environment.DIRECTORY_PICTURES + "/Zhihu++",
+        relativePath = Environment.DIRECTORY_PICTURES + "/${com.github.zly2006.zhihu.peace.PeaceBrandConfig.STORAGE_DIR_NAME}",
     ) { outputStream ->
         if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)) {
             throw IllegalStateException(DomainStrings.imageEncodeFailed)
@@ -156,6 +157,10 @@ suspend fun shareImage(
     imageUrl: String,
 ) = accountClient.withCurrentOwnerOperation {
     val userMessages = androidUserMessageSink(context)
+    if (PeaceReadOnlyPolicy.isLocked) {
+        userMessages.showShortMessage(PeaceReadOnlyPolicy.BLOCKED_IMAGE_SHARE_MESSAGE)
+        return@withCurrentOwnerOperation
+    }
     try {
         val response = accountClient.httpClient().get(imageUrl)
         val bytes = response.readRawBytes()

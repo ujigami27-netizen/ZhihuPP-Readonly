@@ -56,6 +56,7 @@ import com.github.zly2006.zhihu.data.FeedDisplayItem
 import com.github.zly2006.zhihu.i18n.ContentStrings
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Person
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.theme.LocalAppSkinTokens
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppDimens
@@ -257,14 +258,16 @@ private fun QuestionPrimaryActions(
                 Spacer(Modifier.width(AppDimens.Space8))
                 Text(if (isFollowing) ContentStrings.following else ContentStrings.followQuestion, style = skin.footnote1)
             }
-            AppButton(
-                onClick = onWriteAnswerClick,
-                modifier = actionTarget.testTag(QUESTION_WRITE_ANSWER_BUTTON_TAG),
-                contentPadding = actionPadding,
-            ) {
-                AppIcon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(AppDimens.IconSizeCompact))
-                Spacer(Modifier.width(AppDimens.Space8))
-                Text(ContentStrings.writeAnswer, style = skin.footnote1)
+            if (!rememberPeaceReadOnlyLocked()) {
+                AppButton(
+                    onClick = onWriteAnswerClick,
+                    modifier = actionTarget.testTag(QUESTION_WRITE_ANSWER_BUTTON_TAG),
+                    contentPadding = actionPadding,
+                ) {
+                    AppIcon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(AppDimens.IconSizeCompact))
+                    Spacer(Modifier.width(AppDimens.Space8))
+                    Text(ContentStrings.writeAnswer, style = skin.footnote1)
+                }
             }
         }
     }

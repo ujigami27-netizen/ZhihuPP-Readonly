@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Zhihu++</string>
+    <string name="app_name">ZhihuPeace</string>
     <string name="menu_back">Back</string>
     <string name="action_close">Close</string>
     <string name="action_ok">OK</string>

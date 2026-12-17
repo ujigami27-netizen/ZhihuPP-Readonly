@@ -124,7 +124,7 @@ internal fun CommentForwardCard(
                         replyDescription = CommentsStrings.normalComments,
                         onReplies = openReplies,
                         onViewContent = detail?.let { { navigate(it) } },
-                        onReport = pin?.let { { openWebUrl(reportUrl(it.id.toString(), "pin")) } },
+                        onReport = if (!readOnly) pin?.let { { openWebUrl(reportUrl(it.id.toString(), "pin")) } } else null,
                     )
                 },
             ) {
@@ -155,7 +155,7 @@ internal fun CommentForwardCard(
                         onReplies = target?.let { { onComments(it, false) } },
                         onQuickReply = target?.takeUnless { readOnly }?.let { { onComments(it, true) } },
                         onLike = if (!readOnly && canToggleLike(preview)) ({ onToggleLike(preview) }) else null,
-                        onReport = id?.let { { openWebUrl(reportUrl(it, "comment")) } },
+                        onReport = if (!readOnly) id?.let { { openWebUrl(reportUrl(it, "comment")) } } else null,
                     )
                 }
                 val count = forward.comments?.count

@@ -1,0 +1,227 @@
+name: Build ReadOnly Lite APK
+
+on:
+  push:
+    branches:
+      - master
+      - readonly
+    tags:
+      - 'v*'
+      - '[0-9]*'
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      publish_latest:
+        description: '强制更新当前版本对应的正式 Latest Release'
+        type: boolean
+        required: false
+        default: false
+  workflow_call:
+    inputs:
+      checkout_ref:
+        description: '可选：检出指定分支或提交 SHA（用于自动同步预检）'
+        type: string
+        required: false
+        default: ''
+      publish_release:
+        description: '是否发布 GitHub Release'
+        type: boolean
+        required: false
+        default: false
+      publish_latest:
+        description: '是否强制更新当前版本对应的正式 Latest Release'
+        type: boolean
+        required: false
+        default: false
+      artifact_name:
+        description: '上传的 Actions Artifact 名称'
+        type: string
+        required: false
+        default: 'ZhihuPeace-APK'
+    secrets:
+      ANDROID_SIGNING_KEY:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-readonly-lite-${{ github.event_name }}-${{ inputs.checkout_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-readonly-lite:
+    name: Build Android Lite ReadOnly APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.checkout_ref }}
+
+      - name: Set Up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          problem-matcher: true
+
+      - name: Prepare build inputs
+        uses: ./.github/actions/setup-build-inputs
+
+      - name: Install Android build-tools for APK verification
+        run: echo "y" | sdkmanager --install "build-tools;36.0.0"
+
+      - name: Change wrapper permissions
+        run: chmod +x ./gradlew
+
+      - name: Run KtLint, Peace ReadOnly Policy & Fork Updater Tests
+        run: |
+          ./gradlew ktlintCheck \
+            :shared-core:jvmTest \
+            :shared-domain:jvmTest \
+            :shared-updater:jvmTest
+
+      - name: Prepare fallback signing key if secrets not configured
+        id: signing
+        run: |
+          if [ -n "${{ secrets.ANDROID_SIGNING_KEY }}" ]; then
+            echo "using_secret=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "using_secret=false" >> "$GITHUB_OUTPUT"
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/readonly-fallback.jks" \
+              -storepass zhihupp-readonly \
+              -alias readonly \
+              -keypass zhihupp-readonly \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=ZhihuPeace, OU=Personal, O=Personal, L=Local, ST=Local, C=CN"
+            FALLBACK_B64="$(base64 -w 0 "$RUNNER_TEMP/readonly-fallback.jks")"
+            echo "::add-mask::$FALLBACK_B64"
+            echo "fallback_b64=$FALLBACK_B64" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android Lite Release APK
+        run: ./gradlew :app:assembleLiteRelease -PzhihuAndroidVariant=lite
+        env:
+          signingKey: ${{ steps.signing.outputs.using_secret == 'true' && secrets.ANDROID_SIGNING_KEY || steps.signing.outputs.fallback_b64 }}
+          keyAlias: ${{ steps.signing.outputs.using_secret == 'true' && secrets.ANDROID_KEY_ALIAS || 'readonly' }}
+          keyStorePassword: ${{ steps.signing.outputs.using_secret == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || 'zhihupp-readonly' }}
+          keyPassword: ${{ steps.signing.outputs.using_secret == 'true' && secrets.ANDROID_KEY_PASSWORD || 'zhihupp-readonly' }}
+
+      - name: Verify APK Metadata, 16KB Alignment and Signature
+        id: verify
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/lite/release/app-lite-release.apk"
+          BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/36.0.0"
+          BADGING="$("$BUILD_TOOLS/aapt2" dump badging "$APK")"
+          echo "$BADGING" | grep -q "package: name='io.github.ujigami27.zhihupeace'"
+          echo "$BADGING" | grep -q "application-label:'ZhihuPeace'"
+          echo "$BADGING" | grep -q "application-label-zh:'知乎Peace'"
+          "$BUILD_TOOLS/zipalign" -c -P 16 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+
+          VERSION_NAME="$(grep '^app.versionName=' gradle.properties | cut -d'=' -f2 | tr -d '\r\n ')"
+          VERSION_CODE="$(grep '^app.versionCode=' gradle.properties | cut -d'=' -f2 | tr -d '\r\n ')"
+          APK_SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          SHORT_SHA="$(git rev-parse --short=7 HEAD)"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "apk_sha256=$APK_SHA256" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Package APK Artifact
+        run: |
+          mkdir -p app/build/upload
+          cp app/build/outputs/apk/lite/release/app-lite-release.apk app/build/upload/ZhihuPeace-release.apk
+
+      - name: Upload ReadOnly Lite APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact_name || 'ZhihuPeace-APK' }}
+          path: app/build/upload/ZhihuPeace-release.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Releases (Stable & Nightly)
+        if: >-
+          github.event_name != 'pull_request' &&
+          (github.event_name != 'workflow_call' || inputs.publish_release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ steps.verify.outputs.version_name }}
+          VERSION_CODE: ${{ steps.verify.outputs.version_code }}
+          APK_SHA256: ${{ steps.verify.outputs.apk_sha256 }}
+          SHORT_SHA: ${{ steps.verify.outputs.short_sha }}
+          USING_SECRET: ${{ steps.signing.outputs.using_secret }}
+          FORCE_LATEST: ${{ inputs.publish_latest }}
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/upload/ZhihuPeace-release.apk"
+          COMMIT_SHA="$(git rev-parse HEAD)"
+          SIGNING_NOTE="$( [ "$USING_SECRET" = "true" ] && echo "固定正式签名密钥（支持直接覆盖升级）" || echo "临时签名密钥（首次切换签名需先卸载旧版）" )"
+
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          ## 知乎Peace (${VERSION_NAME}, build ${VERSION_CODE})
+
+          - 提交：\`${SHORT_SHA}\`
+          - 包名：\`io.github.ujigami27.zhihupeace\`（独立应用，可与官方知乎及原版知乎++ 共存）
+          - 签名方式：${SIGNING_NOTE}
+          - APK SHA-256：\`${APK_SHA256}\`
+
+          本构建已通过全量 KtLint、Peace 双层只读策略与拦截记录单测、独立 Fork 更新安全测试，以及 \`aapt2\` / \`zipalign -P 16\` / \`apksigner\` 自动化验包。
+          EOF
+
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release edit nightly \
+              --title "知乎Peace Nightly (${VERSION_NAME} @ ${SHORT_SHA})" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --prerelease \
+              --target "$COMMIT_SHA"
+            gh release upload nightly "$APK_PATH" --clobber
+          else
+            gh release create nightly "$APK_PATH" \
+              --title "知乎Peace Nightly (${VERSION_NAME} @ ${SHORT_SHA})" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --prerelease \
+              --target "$COMMIT_SHA"
+          fi
+
+          if [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            STABLE_TAG="${GITHUB_REF#refs/tags/}"
+            SHOULD_PUBLISH_STABLE="true"
+          else
+            STABLE_TAG="v${VERSION_NAME}"
+            if [ "${GITHUB_REF:-}" = "refs/heads/master" ] || [ "$FORCE_LATEST" = "true" ] || ! gh release view "$STABLE_TAG" >/dev/null 2>&1; then
+              SHOULD_PUBLISH_STABLE="true"
+            else
+              SHOULD_PUBLISH_STABLE="false"
+            fi
+          fi
+
+          if [ "$SHOULD_PUBLISH_STABLE" = "true" ]; then
+            if gh release view "$STABLE_TAG" >/dev/null 2>&1; then
+              gh release edit "$STABLE_TAG" \
+                --title "知乎Peace ${STABLE_TAG}" \
+                --notes-file "$RUNNER_TEMP/release-notes.md" \
+                --latest \
+                --target "$COMMIT_SHA"
+              gh release upload "$STABLE_TAG" "$APK_PATH" --clobber
+            else
+              gh release create "$STABLE_TAG" "$APK_PATH" \
+                --title "知乎Peace ${STABLE_TAG}" \
+                --notes-file "$RUNNER_TEMP/release-notes.md" \
+                --latest \
+                --target "$COMMIT_SHA"
+            fi
+          fi

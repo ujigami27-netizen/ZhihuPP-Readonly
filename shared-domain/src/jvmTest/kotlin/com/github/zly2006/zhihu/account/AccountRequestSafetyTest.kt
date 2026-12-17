@@ -22,6 +22,7 @@ import com.github.zly2006.zhihu.data.HttpFailureKind
 import com.github.zly2006.zhihu.data.HttpFailureRecord
 import com.github.zly2006.zhihu.data.ZHIHU_ME_URL
 import com.github.zly2006.zhihu.data.feedbackText
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondOk
@@ -40,6 +41,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
 import java.io.File
 import java.nio.file.Files
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -48,6 +51,16 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class AccountRequestSafetyTest {
+    @BeforeTest
+    fun setUp() {
+        PeaceReadOnlyPolicy.unlockTemporarily()
+    }
+
+    @AfterTest
+    fun tearDown() {
+        PeaceReadOnlyPolicy.relock()
+    }
+
     @Test
     fun lateLoginCannotOverwriteTheSelectedAccountOrRestoreTheRemovedAccount() = runTest {
         withScratchDirectory { directory ->

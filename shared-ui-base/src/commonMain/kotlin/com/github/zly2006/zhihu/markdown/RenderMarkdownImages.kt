@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.github.zly2006.zhihu.i18n.ReaderStrings
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.ui.components.AppDimens
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
@@ -223,13 +224,15 @@ internal fun MarkdownImageMenu(
                     saveImage(url)
                 },
             )
-            AppDropdownMenuItem(
-                text = { Text(ReaderStrings.shareImage) },
-                onClick = {
-                    onDismiss()
-                    shareImage(url)
-                },
-            )
+            if (!rememberPeaceReadOnlyLocked()) {
+                AppDropdownMenuItem(
+                    text = { Text(ReaderStrings.shareImage) },
+                    onClick = {
+                        onDismiss()
+                        shareImage(url)
+                    },
+                )
+            }
         }
     }
 }

@@ -70,6 +70,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.github.zly2006.zhihu.account.ZhihuAccountClient
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.ui.platform.rememberImageSaver
 import com.github.zly2006.zhihu.ui.platform.rememberImageSharer
 import kotlinx.coroutines.launch
@@ -288,13 +289,15 @@ fun OpenImagePreviewContent(
                     onSaveImage(imageUrls[pagerState.currentPage])
                 },
             )
-            AppDropdownMenuItem(
-                text = { Text(WidgetsStrings.shareImage) },
-                onClick = {
-                    showMenu = false
-                    onShareImage(imageUrls[pagerState.currentPage])
-                },
-            )
+            if (!rememberPeaceReadOnlyLocked()) {
+                AppDropdownMenuItem(
+                    text = { Text(WidgetsStrings.shareImage) },
+                    onClick = {
+                        showMenu = false
+                        onShareImage(imageUrls[pagerState.currentPage])
+                    },
+                )
+            }
             AppDropdownMenuItem(
                 text = { Text(WidgetsStrings.openInBrowser) },
                 onClick = {

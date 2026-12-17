@@ -18,6 +18,11 @@
 package com.github.zly2006.zhihu.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
+import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.ArticleEntry
 import com.github.zly2006.zhihu.ui.CollectionContentScreen
 import com.github.zly2006.zhihu.ui.CollectionScreen
@@ -45,19 +50,19 @@ fun AppNavEntryBuilder.contentMainEntries(
         TopicScreen(topic)
     }
     entry<WriteAnswerChooser>(swipeDismiss = swipeBack) { args ->
-        WriteAnswerChooserScreen(args)
+        PeaceWriteRouteGuard { WriteAnswerChooserScreen(args) }
     }
     entry<WriteAnswer>(swipeDismiss = swipeBack) { args ->
-        WriteAnswerScreen(args)
+        PeaceWriteRouteGuard { WriteAnswerScreen(args) }
     }
     entry<WritePin>(swipeDismiss = swipeBack) { args ->
-        WritePinScreen(args)
+        PeaceWriteRouteGuard { WritePinScreen(args) }
     }
     entry<WriteQuestion>(swipeDismiss = swipeBack) {
-        WriteQuestionScreen(WriteQuestion)
+        PeaceWriteRouteGuard { WriteQuestionScreen(WriteQuestion) }
     }
     entry<WriteArticle>(swipeDismiss = swipeBack) {
-        WriteArticleScreen(WriteArticle)
+        PeaceWriteRouteGuard { WriteArticleScreen(WriteArticle) }
     }
     entry<Article>(swipeDismiss = swipeBack) { article -> ArticleEntry(article) }
 }
@@ -80,6 +85,21 @@ fun AppNavEntryBuilder.contentBrowseEntries(
     }
     entry<Pin>(swipeDismiss = swipeBack) { pin ->
         PinScreen(pin)
+    }
+}
+
+@Composable
+private fun PeaceWriteRouteGuard(content: @Composable () -> Unit) {
+    val isLocked = rememberPeaceReadOnlyLocked()
+    if (isLocked) {
+        val navigator = LocalNavigator.current
+        val userMessages = rememberUserMessageSink()
+        LaunchedEffect(Unit) {
+            userMessages.showShortMessage(PeaceReadOnlyPolicy.BLOCKED_ACTION_MESSAGE)
+            navigator.onNavigateBack()
+        }
+    } else {
+        content()
     }
 }
 

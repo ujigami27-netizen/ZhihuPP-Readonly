@@ -25,6 +25,7 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.data.fetchVerifiedZhihuSession
 import com.github.zly2006.zhihu.data.isZhihuRequestHost
 import com.github.zly2006.zhihu.i18n.DomainStrings
+import com.github.zly2006.zhihu.peace.PeaceNetworkGuard
 import com.github.zly2006.zhihu.util.raiseForStatus
 import com.github.zly2006.zhihu.util.signZhihuFetchRequest
 import io.ktor.client.HttpClient
@@ -219,6 +220,7 @@ class ZhihuAccountClient internal constructor(
         useCookies: Boolean,
         block: suspend HttpRequestBuilder.() -> Unit,
     ): HttpResponse {
+        PeaceNetworkGuard.checkRequestAllowed(url, method)
         val anonymous = !load().login && !useCookies
         val transport = httpClient(profile, useCookies)
         if (anonymous) transports.initializeAnonymousWeb()

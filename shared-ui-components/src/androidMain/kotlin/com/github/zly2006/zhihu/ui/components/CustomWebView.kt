@@ -42,6 +42,7 @@ import com.github.zly2006.zhihu.i18n.AppLocale
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.Video
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.ui.platform.ImageSaver
 import com.github.zly2006.zhihu.ui.platform.ImageSharer
@@ -136,9 +137,11 @@ class CustomWebView : WebView {
                         saveImage?.invoke(url)
                         true
                     }
-                    menu.add(WidgetsStrings.shareImage).setOnMenuItemClickListener {
-                        shareImage?.invoke(url)
-                        true
+                    if (!PeaceReadOnlyPolicy.isLocked) {
+                        menu.add(WidgetsStrings.shareImage).setOnMenuItemClickListener {
+                            shareImage?.invoke(url)
+                            true
+                        }
                     }
                 }
             }

@@ -41,6 +41,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.NavDestination
+import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.theme.LocalAppTheme
@@ -180,13 +181,15 @@ fun WebviewComp(
                     saveImage(url)
                 },
             )
-            AppDropdownMenuItem(
-                text = { Text(WidgetsStrings.shareImage) },
-                onClick = {
-                    imageMenu = null
-                    shareImage(url)
-                },
-            )
+            if (!rememberPeaceReadOnlyLocked()) {
+                AppDropdownMenuItem(
+                    text = { Text(WidgetsStrings.shareImage) },
+                    onClick = {
+                        imageMenu = null
+                        shareImage(url)
+                    },
+                )
+            }
         }
     }
 }

@@ -37,45 +37,9 @@ fun HttpRequestBuilder.signFetchRequest() {
     signZhihuFetchRequest(AccountData.data.cookies)
 }
 
-@OptIn(DelicateCoroutinesApi::class)
+@Suppress("UNUSED_PARAMETER")
 fun telemetry(context: Context, usage: String) {
-    require(usage in listOf("start", "login")) {
-        "Usage must be either 'start' or 'login', but was '$usage'."
-    }
-    val settings = androidSettingsStore(context)
-    val data = AccountData.loadData(context)
-    if (settings.getBoolean("allowTelemetry", true)) {
-        val versionName = runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "unknown"
-        GlobalScope.launch {
-            try {
-                val hash = MessageDigest
-                    .getInstance("MD5")
-                    .apply {
-                        data.self!!
-                            .userType
-                            .toByteArray()
-                            .let(this::update)
-                        data.self.urlToken
-                            ?.toByteArray()
-                            ?.let(this::update)
-                    }.digest(data.self!!.id.toByteArray())
-                    .toHexString()
-                androidZhihuAccountStore(context)
-                    .client
-                    .httpClient()
-                    .post("https://redenmc.com/api/zhihu/usage?client_hash=$hash&usage=$usage") {
-                        contentType(ContentType.Application.Json)
-                        header(
-                            HttpHeaders.UserAgent,
-                            "Zhihu++/$versionName",
-                        )
-                    }
-            } catch (_: Throwable) {
-            }
-        }
-    }
+    // 知乎Peace 独立分支永久关闭上游 redenmc.com 遥测上报。
 }
 
 val Context.clipboardManager
