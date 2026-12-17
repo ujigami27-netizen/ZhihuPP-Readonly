@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -115,7 +116,7 @@ fun VerticalReadingProgressBar(
 
     val alpha by animateFloatAsState(
         targetValue = if (shouldKeepVisible) 1f else 0f,
-        animationSpec = tween(durationMillis = if (shouldKeepVisible) 120 else 260),
+        animationSpec = PeaceMotionTokens.EffectsStandard,
         label = "readingProgressBarAlpha",
     )
     val visible by remember { derivedStateOf { alpha > 0f || isDragging } }

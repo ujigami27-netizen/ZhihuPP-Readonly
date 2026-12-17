@@ -26,6 +26,7 @@ import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,6 +48,8 @@ import com.github.zly2006.zhihu.navigation.WebPage
 import com.github.zly2006.zhihu.navigation.isWebPageUrl
 import com.github.zly2006.zhihu.navigation.requestLoginNavigation
 import com.github.zly2006.zhihu.navigation.resolveNavigationUrl
+import com.github.zly2006.zhihu.peace.PeaceNetworkGuard
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.theme.ZhihuTheme
 import com.github.zly2006.zhihu.ui.components.WebPageScreen
@@ -58,6 +61,11 @@ class WebviewActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val url = intent.data?.toString() ?: run {
+            finish()
+            return
+        }
+        if (!PeaceNetworkGuard.checkWebViewNavigationAllowed(url)) {
+            Toast.makeText(this, PeaceReadOnlyPolicy.BLOCKED_ACTION_MESSAGE, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -130,6 +138,10 @@ class WebviewActivity : ComponentActivity() {
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                 if (!request.isForMainFrame) return false
                                 val uri = request.url
+                                if (!PeaceNetworkGuard.checkWebViewNavigationAllowed(uri.toString())) {
+                                    Toast.makeText(this@WebviewActivity, PeaceReadOnlyPolicy.BLOCKED_ACTION_MESSAGE, Toast.LENGTH_SHORT).show()
+                                    return true
+                                }
                                 if ((uri.isAccountPage() || uri.scheme == "zhihu") && uri.pathSegments.firstOrNull() == "done") {
                                     finish()
                                     return true

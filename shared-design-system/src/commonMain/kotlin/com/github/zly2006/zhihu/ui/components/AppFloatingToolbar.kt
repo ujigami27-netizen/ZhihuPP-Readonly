@@ -23,6 +23,7 @@ import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.theme.LocalAppTheme
 
 /** 同一组操作使用当前皮肤的原生浮动工具栏，业务状态和动作由页面持有。 */
@@ -39,6 +40,9 @@ fun AppFloatingToolbar(
         return
     }
     val colors = FloatingToolbarDefaults.standardFloatingToolbarColors()
+    val glassEnabled = LocalAppGlassEnabled.current
+    // 非毛玻璃纯正 MD3 模式下恢复官方 Level 2 海拔阴影（3dp），确保悬浮工具栏与滚动正文有清晰层次分离。
+    val shadowElevation = if (glassEnabled) AppDimens.ElevationNone else 3.dp
     HorizontalFloatingToolbar(
         expanded = expanded,
         modifier = modifier.appFloatingGlassSurface(
@@ -49,8 +53,8 @@ fun AppFloatingToolbar(
             isDark = LocalAppTheme.current.isDarkTheme,
         ),
         colors = colors.copy(toolbarContainerColor = appGlassContainerColor(colors.toolbarContainerColor)),
-        expandedShadowElevation = AppDimens.ElevationNone,
-        collapsedShadowElevation = AppDimens.ElevationNone,
+        expandedShadowElevation = shadowElevation,
+        collapsedShadowElevation = shadowElevation,
         trailingContent = trailingContent,
         content = content,
     )

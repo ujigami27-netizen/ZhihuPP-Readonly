@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
 import com.github.zly2006.zhihu.navigation.isWebPageUrl
+import com.github.zly2006.zhihu.peace.PeaceNetworkGuard
+import com.github.zly2006.zhihu.peace.PeaceReadOnlyPolicy
 
 @Composable
 internal actual fun rememberWebPageBrowser(initialUrl: String): WebPageBrowser? = remember(initialUrl) { AndroidWebPageBrowser(initialUrl) }
@@ -83,6 +85,10 @@ private class AndroidWebPageBrowser(
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             if (!request.isForMainFrame) return false
                             val link = request.url.toString()
+                            if (!PeaceNetworkGuard.checkWebViewNavigationAllowed(link)) {
+                                errorMessage = { PeaceReadOnlyPolicy.BLOCKED_ACTION_MESSAGE }
+                                return true
+                            }
                             if (request.hasGesture() && onLink.value(link)) return true
                             if (isWebPageUrl(link)) return false
                             errorMessage = WidgetsStrings::notHttpAddress
@@ -114,7 +120,11 @@ private class AndroidWebPageBrowser(
                             }
                         }
                     }
-                    loadUrl(initialUrl)
+                    if (PeaceNetworkGuard.checkWebViewNavigationAllowed(initialUrl)) {
+                        loadUrl(initialUrl)
+                    } else {
+                        errorMessage = { PeaceReadOnlyPolicy.BLOCKED_ACTION_MESSAGE }
+                    }
                 }
             },
             onReset = null,

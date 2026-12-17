@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.OpenInBrowser
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,21 +37,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
 import com.github.zly2006.zhihu.navigation.NavDestination
 import com.github.zly2006.zhihu.navigation.isWebPageUrl
 import com.github.zly2006.zhihu.navigation.resolveContent
-import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
-import com.github.zly2006.zhihu.theme.LocalAppSkinTokens
 import com.github.zly2006.zhihu.ui.platform.PlatformBackHandler
 import com.github.zly2006.zhihu.ui.platform.rememberPlainTextClipboard
 import com.github.zly2006.zhihu.ui.platform.rememberSystemUrlOpener
-import com.github.zly2006.zhihu.ui.rememberSetting
 import io.ktor.http.Url
 
 /** 浏览器拥有历史和当前地址；顶栏只读取原生视图的状态，不维护第二份历史。 */
@@ -91,7 +86,6 @@ fun WebPageScreen(url: String, onClose: () -> Unit, onOpenContent: (String, NavD
             if (port == protocol.defaultPort) "${protocol.name}://$host" else "${protocol.name}://$host:$port"
         }
     }
-    val browserColor by rememberSetting(rememberSettingsStore(), "luotianyi_color", 0xFF66CCFF.toInt())
     val clipboard = rememberPlainTextClipboard()
     val openSystemUrl = rememberSystemUrlOpener()
     val back = if (browser != null && browser.canGoBack) browser::goBack else onClose
@@ -105,7 +99,7 @@ fun WebPageScreen(url: String, onClose: () -> Unit, onOpenContent: (String, NavD
             AppCompactTopBar(
                 title = browser?.title?.takeIf { it.isNotBlank() } ?: WidgetsStrings.webPage,
                 subtitle = site,
-                containerColor = readableToolbarColor(Color(browserColor)),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 onBack = back,
                 backTag = "web_page_back",
                 actions = {
@@ -149,15 +143,6 @@ fun WebPageScreen(url: String, onClose: () -> Unit, onOpenContent: (String, NavD
             }
         }
     }
-}
-
-/** 与皮肤的固定前景色对比不足时，仅将所选色调淡到表面色上。 */
-@Composable
-private fun readableToolbarColor(color: Color): Color {
-    val tokens = LocalAppSkinTokens.current
-    val foreground = tokens.onSurface.luminance() + 0.05f
-    val background = color.luminance() + 0.05f
-    return if (maxOf(foreground, background) >= 4.5f * minOf(foreground, background)) color else lerp(tokens.surface, color, 0.2f)
 }
 
 @Composable

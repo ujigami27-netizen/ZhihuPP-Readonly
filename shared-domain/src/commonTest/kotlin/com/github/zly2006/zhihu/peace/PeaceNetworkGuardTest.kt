@@ -84,4 +84,24 @@ class PeaceNetworkGuardTest {
         assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/collections/123/report", HttpMethod.Post))
         assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://api.zhihu.com/notifications/v3/reply", HttpMethod.Post))
     }
+
+    @Test
+    fun guardsWebViewReportAndWritePagesWhileAllowingReadingAndLogin() {
+        PeaceReadOnlyPolicy.relock()
+        // 拦截举报、创作、提问、私信与公开资料页（对齐 PiliPeace WebView 只读守卫）
+        assertFalse(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://www.zhihu.com/report?id=123&type=answer"))
+        assertFalse(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://zhuanlan.zhihu.com/write"))
+        assertFalse(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://www.zhihu.com/question/ask"))
+        assertFalse(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://www.zhihu.com/creator/manage"))
+        assertFalse(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://www.zhihu.com/messages"))
+        assertFalse(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://www.zhihu.com/settings/profile"))
+        assertFalse(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://redenmc.com/announcements"))
+
+        // 放行正常阅读、登录验证与第三方网页
+        assertTrue(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://www.zhihu.com/question/123456"))
+        assertTrue(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://zhuanlan.zhihu.com/p/654321"))
+        assertTrue(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://www.zhihu.com/signin"))
+        assertTrue(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://www.zhihu.com/account/unhuman"))
+        assertTrue(PeaceNetworkGuard.checkWebViewNavigationAllowed("https://example.com/article"))
+    }
 }

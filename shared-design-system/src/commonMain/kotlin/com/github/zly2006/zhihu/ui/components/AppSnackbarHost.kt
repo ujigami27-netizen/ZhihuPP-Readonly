@@ -20,12 +20,16 @@ package com.github.zly2006.zhihu.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarVisuals
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -51,6 +55,20 @@ import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.delay
 
 const val WINDOW_USER_MESSAGE_HOST_TAG = "window_user_message_host"
+
+/**
+ * 遵循 Android Toast / Material Design 3 Snackbar 时长与低打扰准则：
+ * - 纯状态提示（无操作按钮）：短提示 1.8s（贴近系统 Toast.LENGTH_SHORT），长提示 3.2s（贴近 Toast.LENGTH_LONG），避免长达 4~10s 持续遮挡阅读；
+ * - 含交互按钮的 Snackbar：遵循 MD3 无障碍建议，保留 4.0s / 6.0s 以便用户操作。
+ */
+internal fun resolveSnackbarTimeoutMillis(
+    duration: SnackbarDuration,
+    hasActionOrDismiss: Boolean,
+): Long? = when (duration) {
+    SnackbarDuration.Short -> if (hasActionOrDismiss) 4_000L else 1_800L
+    SnackbarDuration.Long -> if (hasActionOrDismiss) 6_000L else 3_200L
+    SnackbarDuration.Indefinite -> null
+}
 
 private class WindowMessageVisuals(
     override val message: String,
@@ -78,7 +96,21 @@ class AppSnackbarHostState {
                     }
                 }
             } else {
-                SnackbarHost(snackbar, hostModifier)
+                SnackbarHost(snackbar, hostModifier) { data ->
+                    // 遵循 MD3 低打扰准则：支持左右滑动立即划走提示，避免遮挡正文或底栏。
+                    val dismissState = rememberSwipeToDismissBoxState()
+                    LaunchedEffect(dismissState.currentValue) {
+                        if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) {
+                            data.dismiss()
+                        }
+                    }
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        backgroundContent = {},
+                    ) {
+                        Snackbar(snackbarData = data)
+                    }
+                }
             }
         }
     }
@@ -88,7 +120,14 @@ class AppSnackbarHostState {
         actionLabel: String? = null,
         withDismissAction: Boolean = false,
         duration: SnackbarDuration = if (actionLabel == null) SnackbarDuration.Short else SnackbarDuration.Indefinite,
-    ): SnackbarResult = snackbar.showSnackbar(WindowMessageVisuals(message, actionLabel, withDismissAction, duration))
+    ): SnackbarResult {
+        // 遵循 MD3 Snackbar 规范：新提示到达时立即替换已过时的非操作性提示，避免多条 Toast 排队积压。
+        val existing = snackbar.currentSnackbarData
+        if (existing != null && existing.visuals.actionLabel == null) {
+            existing.dismiss()
+        }
+        return snackbar.showSnackbar(WindowMessageVisuals(message, actionLabel, withDismissAction, duration))
+    }
 }
 
 private val LocalWindowUserMessageHost = staticCompositionLocalOf<AppSnackbarHostState?> { null }
@@ -105,21 +144,22 @@ fun AppSnackbarHost(
     val accessibilityManager = LocalAccessibilityManager.current
     /*
      * 弹窗移除在 apply 阶段才释放层，下一帧接收方无法保住 movable content 的 LaunchedEffect。
-     * 因而 owner 独占计时，呈现 Host 使用 Indefinite；时长沿用 Material SnackbarHost 的 4/10 秒，
-     * 并保留其 AccessibilityManager 推荐时长契约（图标、文本以及可选操作控件）。
+     * 因而 owner 独占计时，呈现 Host 使用 Indefinite；
+     * 纯文本提示遵循 Android Toast / MD3 低打扰节奏（1.8s / 3.2s），且不虚报 containsIcons=true。
      */
     LaunchedEffect(host, currentMessage) {
         if (currentMessage != null) {
-            val originalTimeout = when ((currentMessage.visuals as WindowMessageVisuals).requestedDuration) {
-                SnackbarDuration.Short -> 4_000L
-                SnackbarDuration.Long -> 10_000L
-                SnackbarDuration.Indefinite -> return@LaunchedEffect
-            }
+            val visuals = currentMessage.visuals as WindowMessageVisuals
+            val hasControls = visuals.actionLabel != null || visuals.withDismissAction
+            val originalTimeout = resolveSnackbarTimeoutMillis(
+                duration = visuals.requestedDuration,
+                hasActionOrDismiss = hasControls,
+            ) ?: return@LaunchedEffect
             val timeout = accessibilityManager?.calculateRecommendedTimeoutMillis(
                 originalTimeoutMillis = originalTimeout,
-                containsIcons = true,
+                containsIcons = false,
                 containsText = true,
-                containsControls = currentMessage.visuals.actionLabel != null || currentMessage.visuals.withDismissAction,
+                containsControls = hasControls,
             ) ?: originalTimeout
             delay(timeout)
             currentMessage.dismiss()

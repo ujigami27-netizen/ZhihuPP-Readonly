@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
@@ -74,7 +73,7 @@ fun AppTabRow(
             SecondaryScrollableTabRow(
                 selectedTabIndex = selectedIndex,
                 modifier = modifier,
-                containerColor = MaterialTheme.colorScheme.background,
+                containerColor = MaterialTheme.colorScheme.surface,
                 edgePadding = AppDimens.PageHorizontalPadding,
                 tabs = content,
             )

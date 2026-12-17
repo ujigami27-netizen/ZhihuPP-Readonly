@@ -25,6 +25,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -33,7 +34,7 @@ import androidx.compose.ui.unit.sp
  *
  * - Spatial（位移/缩放/展开/回弹）使用阻尼 0.9f 的克制弹簧，杜绝果冻式过度晃动；
  * - Effects（透明度/淡入淡出）使用临界阻尼 1.0f，零过冲、平滑收尾；
- * - 统一替代分散的 tween(150/240/260) 与 DampingRatioMediumBouncy(0.5f)。
+ * - 统一替代分散的 tween(150/240/260/420) 与 DampingRatioMediumBouncy(0.5f)。
  */
 object PeaceMotionTokens {
     val SpatialStandard: SpringSpec<Float> = spring(
@@ -47,6 +48,11 @@ object PeaceMotionTokens {
     )
 
     val SpatialIntOffset: SpringSpec<IntOffset> = spring(
+        dampingRatio = 0.9f,
+        stiffness = 450f,
+    )
+
+    val SpatialIntSize: SpringSpec<IntSize> = spring(
         dampingRatio = 0.9f,
         stiffness = 450f,
     )

@@ -19,7 +19,6 @@ package com.github.zly2006.zhihu.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleUp
-import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,13 +32,11 @@ import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.i18n.FeedStrings
 import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.Navigator
-import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.navigation.WebPage
 import com.github.zly2006.zhihu.notification.HOME_NOTIFICATION_REFRESH_INTERVAL_MILLIS
 import com.github.zly2006.zhihu.notification.HomeNotificationAction
 import com.github.zly2006.zhihu.notification.OnlineHomeNotificationRepository
 import com.github.zly2006.zhihu.platform.SettingsStore
-import com.github.zly2006.zhihu.ui.state.AccountLaunchedEffect
 import com.github.zly2006.zhihu.updater.SystemUpdateState
 import com.github.zly2006.zhihu.util.AppLog
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
@@ -47,11 +44,8 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import kotlin.time.Clock
 
-private const val MAX_HOME_PIN_ANNOUNCEMENTS = 3
-
-/** 前台加载事项。 */
+/** 前台加载事项（知乎Peace 独立分支不拉取上游作者想法投票横幅，仅保留本仓库更新与已脱敏通知通道）。 */
 @Composable
 internal fun HomeAnnouncementLoadEffects(
     homeState: HomeScreenState,
@@ -63,30 +57,6 @@ internal fun HomeAnnouncementLoadEffects(
     onlineNotificationRepository: OnlineHomeNotificationRepository,
 ) {
     var onlineNotifications by homeState.onlineNotifications
-    var authorPinAnnouncements by homeState.authorPinAnnouncements
-    AccountLaunchedEffect(homeState, paginationEnvironment, lifecycleOwner, scrollToTopTrigger) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            val loadedAnnouncements = try {
-                paginationEnvironment
-                    .fetchJson(ZHIHU_PLUS_AUTHOR_PINS_URL, "")
-                    ?.let(::decodeHomePinAnnouncements)
-                    ?.filter {
-                        it.kind == HomePinAnnouncementKind.Poll ||
-                            it.createdAtEpochSeconds >= Clock.System.now().epochSeconds - 5 * 24 * 60 * 60
-                    }?.filterNot { settings.getBoolean(homePinAnnouncementReadKey(it.pinId), false) }
-                    ?.take(MAX_HOME_PIN_ANNOUNCEMENTS)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                AppLog.e("HomeScreen", "Failed to load home pin announcements", e)
-                null
-            }
-            if (loadedAnnouncements != null) {
-                authorPinAnnouncements = loadedAnnouncements
-            }
-        }
-    }
-
     LaunchedEffect(lifecycleOwner, onlineNotificationRepository, versionName) {
         if (versionName != null) {
             val httpClient = createDirectHttpClient {
@@ -116,7 +86,7 @@ internal fun HomeAnnouncementLoadEffects(
     }
 }
 
-/** 事项。 */
+/** 事项（知乎Peace 锁定纯正 MD3，不再展示已废弃的 Miuix 换皮提示与上游作者投票横幅）。 */
 internal fun buildHomeTransactions(
     homeState: HomeScreenState,
     showNewUiNotice: Boolean,
@@ -128,24 +98,7 @@ internal fun buildHomeTransactions(
 ): List<HomeTransaction> {
     var onlineNotifications by homeState.onlineNotifications
     var dismissedUpdateVersion by homeState.dismissedUpdateVersion
-    var authorPinAnnouncements by homeState.authorPinAnnouncements
     return buildList {
-        if (showNewUiNotice) {
-            add(
-                HomeTransaction(
-                    key = NEW_UI_NOTICE_TAG,
-                    title = FeedStrings.appearanceNotice,
-                    content = null,
-                    acceptText = FeedStrings.changeAppearance,
-                    onAccept = {
-                        dismissNewUiNotice()
-                        navigator.onNavigate(Account.AppearanceSettings())
-                    },
-                    dismissText = FeedStrings.gotIt,
-                    onDismiss = dismissNewUiNotice,
-                ),
-            )
-        }
         updateAnnouncement?.takeIf { dismissedUpdateVersion != it.version }?.let { update ->
             add(
                 HomeTransaction(
@@ -189,34 +142,6 @@ internal fun buildHomeTransactions(
                         }
                     },
                     dismissText = notification.dismiss,
-                    onDismiss = markRead,
-                ),
-            )
-        }
-        authorPinAnnouncements.forEach { announcement ->
-            val markRead = {
-                settings.putBoolean(homePinAnnouncementReadKey(announcement.pinId), true)
-                authorPinAnnouncements = authorPinAnnouncements.filterNot { it.pinId == announcement.pinId }
-            }
-            add(
-                HomeTransaction(
-                    key = homeAuthorPollAnnouncementTag(announcement.pinId),
-                    title = if (announcement.kind == HomePinAnnouncementKind.Poll) FeedStrings.feedbackPoll else FeedStrings.appUpdates,
-                    content = buildString {
-                        append(announcement.title)
-                        val details = buildList {
-                            if (announcement.optionCount > 0) add(FeedStrings.pollOptions(announcement.optionCount))
-                            if (announcement.memberCount > 0) add(FeedStrings.pollParticipants(announcement.memberCount))
-                        }
-                        if (details.isNotEmpty()) append("\n${details.joinToString(" · ")}")
-                    },
-                    icon = Icons.Default.Flag,
-                    acceptText = if (announcement.kind == HomePinAnnouncementKind.Poll) FeedStrings.castVote else FeedStrings.view,
-                    onAccept = {
-                        markRead()
-                        navigator.onNavigate(Pin(announcement.pinId))
-                    },
-                    dismissText = FeedStrings.close,
                     onDismiss = markRead,
                 ),
             )

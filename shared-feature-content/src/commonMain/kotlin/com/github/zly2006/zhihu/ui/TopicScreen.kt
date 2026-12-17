@@ -89,6 +89,7 @@ import com.github.zly2006.zhihu.i18n.ContentStrings
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Topic
 import com.github.zly2006.zhihu.navigation.WritePin
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import com.github.zly2006.zhihu.peace.rememberPeaceReadOnlyLocked
 import com.github.zly2006.zhihu.runtime.environment.rememberPageEnvironment
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
@@ -564,7 +565,7 @@ private fun TopicIntroduction(
                 .fillMaxWidth()
                 .clipToBounds()
                 .animateContentSize(
-                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+                    animationSpec = PeaceMotionTokens.SpatialIntSize,
                 ),
     ) {
         Text(
@@ -587,7 +588,6 @@ private fun TopicIntroduction(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .height(88.dp)
-                        .blur(12.dp)
                         .background(
                             brush =
                                 Brush.verticalGradient(
