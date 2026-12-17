@@ -24,6 +24,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import com.github.zly2006.zhihu.peace.peaceMaterialShapes
 import com.github.zly2006.zhihu.peace.withPeaceEditorialSurfaces
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
@@ -72,6 +73,7 @@ fun AppThemeContent(theme: AppTheme, content: @Composable () -> Unit) {
                     colorScheme.withPeaceEditorialSurfaces(darkTheme = darkTheme, amoledTheme = amoledTheme && darkTheme)
                 },
                 motionScheme = MotionScheme.standard(),
+                shapes = peaceMaterialShapes(),
                 typography = typography,
             ) {
                 MiuixSkinIndication(enabled = themeStyle == ThemeStyle.MIUIX, content = content)

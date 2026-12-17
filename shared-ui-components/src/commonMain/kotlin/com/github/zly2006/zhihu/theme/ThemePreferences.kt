@@ -51,7 +51,7 @@ fun readThemeSnapshot(settings: SettingsStore): ThemeSnapshot = settings.readBat
         backgroundColorLight = getInt(BACKGROUND_COLOR_LIGHT_PREFERENCE_KEY, DEFAULT_BACKGROUND_COLOR_LIGHT),
         backgroundColorDark = getInt(BACKGROUND_COLOR_DARK_PREFERENCE_KEY, DEFAULT_BACKGROUND_COLOR_DARK),
         themeMode = ThemeMode.entries.firstOrNull { it.name == mode } ?: ThemeMode.SYSTEM,
-        themeStyle = ThemeStyle.fromName(getStringOrNull(THEME_STYLE_PREFERENCE_KEY)),
+        themeStyle = ThemeStyle.MATERIAL_EXPRESSIVE,
         paletteStyle = ThemePaletteStyle.fromName(getStringOrNull(THEME_PALETTE_STYLE_PREFERENCE_KEY)),
         colorSpec = ThemeColorSpec.fromName(getStringOrNull(THEME_COLOR_SPEC_PREFERENCE_KEY)),
         amoledTheme = getBoolean(AMOLED_THEME_PREFERENCE_KEY, false),

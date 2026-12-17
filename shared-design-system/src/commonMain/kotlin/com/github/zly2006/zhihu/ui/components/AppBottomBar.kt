@@ -137,9 +137,7 @@ fun AppBottomBar(
             BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 val horizontalPadding = if (useMiuixHyperOS4Style()) AppDimens.Space12 else AppDimens.Space4
                 val width = minOf(76.dp * items.size + horizontalPadding * 2, maxWidth)
-                if (floatingStyle == "apple") {
-                    AppleBottomBar(items, Modifier.align(Alignment.Center).width(width))
-                } else {
+                run {
                     Box(
                         Modifier
                             .align(Alignment.Center)
@@ -165,7 +163,7 @@ fun AppBottomBar(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MaterialBottomBar(items: List<BottomBarItem>, modifier: Modifier, floating: Boolean) {
-    val container = if (floating) Color.Transparent else ShortNavigationBarDefaults.containerColor
+    val container = if (floating) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
     BottomBarDragStrip(items, if (floating) modifier else modifier.background(container).windowInsetsPadding(insets)) { _, preview ->
         ShortNavigationBar(

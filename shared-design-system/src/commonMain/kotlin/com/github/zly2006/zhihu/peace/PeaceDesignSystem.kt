@@ -20,11 +20,14 @@ package com.github.zly2006.zhihu.peace
 import androidx.compose.animation.core.FloatSpringSpec
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -189,3 +192,14 @@ fun ColorScheme.withPeaceEditorialSurfaces(
         outlineVariant = Color(0xFF2A3240),
     )
 }
+
+/**
+ * 官方 Material Design 3 形状阶梯（ExtraSmall 4dp / Small 8dp / Medium 12dp / Large 16dp / ExtraLarge 28dp）。
+ */
+fun peaceMaterialShapes(): Shapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(28.dp),
+)
