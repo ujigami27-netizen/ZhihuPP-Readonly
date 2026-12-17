@@ -17,6 +17,7 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -87,9 +88,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.github.zly2006.zhihu.i18n.ContentStrings
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel.CachedAnswerContent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -289,16 +292,24 @@ private fun AnswerPreviewCard(
     reverseLayout: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val bgColor = if (isTriggered) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    val contentColor = if (isTriggered) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val bgColor by animateColorAsState(
+        targetValue = if (isTriggered) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        animationSpec = spring(dampingRatio = 1.0f, stiffness = 800f),
+        label = "answerPreviewBg",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isTriggered) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = spring(dampingRatio = 1.0f, stiffness = 800f),
+        label = "answerPreviewContent",
+    )
 
     Box(
         modifier = modifier
@@ -477,17 +488,21 @@ internal class AnswerOverscrollState(
         isDragging = false
         raw = 0f
         val offset = value
+        val willCommit = released && abs(offset) >= thresholdPx
         if (released && offset != 0f) {
             rebound = scope.launch {
+                // 达阈值提交切换时不立刻反向回弹，让外层 AnimatedContent 沿同方向平滑滑出；
+                // 仅在网络加载未立即切换时兜底复位。
+                if (willCommit) delay(220L)
                 animate(
                     offset,
                     0f,
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 450f),
+                    animationSpec = PeaceMotionTokens.SpatialStandard,
                 ) { v, _ -> value = v }
             }
         } else {
             value = 0f
         }
-        return if (released && abs(offset) >= thresholdPx) offset else 0f
+        return if (willCommit) offset else 0f
     }
 }

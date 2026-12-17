@@ -19,7 +19,6 @@ package com.github.zly2006.zhihu.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -53,7 +52,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -90,6 +88,7 @@ import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.theme.LocalAppSkinTokens
 import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
 import com.github.zly2006.zhihu.ui.article.AigcFlagSheet
+import com.github.zly2006.zhihu.ui.article.AnswerSwitchTransition
 import com.github.zly2006.zhihu.ui.article.ArticleContentSearchState
 import com.github.zly2006.zhihu.ui.article.ArticleSummarySheet
 import com.github.zly2006.zhihu.ui.article.CachedAnswerPreview
@@ -161,6 +160,7 @@ fun ArticleScreen(
     article: Article,
     viewModel: ArticleViewModel,
     scrollState: ScrollState,
+    onSwitchAnswer: ((Article, AnswerSwitchTransition) -> Unit)? = null,
 ) {
     val navigator = LocalNavigator.current
     val readingPlayerOverlayPadding = LocalReadingPlayerOverlayPadding.current
@@ -248,6 +248,7 @@ fun ArticleScreen(
             navHost = articleNavHost,
             entryId = articleEntryId,
             article = article,
+            onInPlaceSwitch = onSwitchAnswer,
         )
     }
     val isAnswer = article.type == ArticleType.Answer
@@ -265,9 +266,9 @@ fun ArticleScreen(
         scrollState = scrollState,
         enabled = pageTurnActive,
         maxScrollValue = effectiveScrollMaxValue,
-        onPageUpAtStart = (answerNavigationState::navigateToPrevious)
+        onPageUpAtStart = { answerNavigationState.navigateToPrevious() }
             .takeIf { article.type == ArticleType.Answer && preferences.pageTurnSwitchAnswer },
-        onPageDownAtEnd = (answerNavigationState::navigateToNext)
+        onPageDownAtEnd = { answerNavigationState.navigateToNext() }
             .takeIf { article.type == ArticleType.Answer && preferences.pageTurnSwitchAnswer },
         titleBarScrollState = if (isImmersiveMode) null else scrollBehavior,
         showFabInViewport = true,
@@ -548,8 +549,8 @@ fun ArticleScreen(
                     AnswerVerticalOverscroll(
                         previousAnswer = nav?.previousAnswer?.takeIf { !showActionsMenu },
                         nextAnswer = nav?.nextAnswer?.takeIf { !showActionsMenu },
-                        onNavigatePrevious = answerNavigationState::navigateToPrevious,
-                        onNavigateNext = answerNavigationState::navigateToNext,
+                        onNavigatePrevious = { answerNavigationState.navigateToPrevious() },
+                        onNavigateNext = { answerNavigationState.navigateToNext() },
                         isAtTop = { scrollState.value == 0 },
                         isAtBottom = { scrollState.value >= effectiveScrollMaxValue },
                         scrollState = scrollState,
@@ -567,8 +568,8 @@ fun ArticleScreen(
                 AnswerHorizontalOverscroll(
                     canGoPrevious = nav?.previousAnswer != null,
                     canGoNext = nav?.nextAnswer != null,
-                    onNavigatePrevious = answerNavigationState::navigateToPrevious,
-                    onNavigateNext = answerNavigationState::navigateToNext,
+                    onNavigatePrevious = { answerNavigationState.navigateToPrevious(horizontal = true) },
+                    onNavigateNext = { answerNavigationState.navigateToNext(horizontal = true) },
                     previousContent = nav?.previousAnswer?.let { cached ->
                         { CachedAnswerPreview(cached, previous = true) }
                     },
@@ -617,30 +618,22 @@ fun ArticleScreen(
                 val showSkipButton = !preferences.autoHideSkipAnswerButton || !bottomBarState.isScrollingUp
                 val skipButtonAlpha by animateFloatAsState(
                     targetValue = if (showSkipButton) 1f else 0f,
-                    animationSpec = tween(200),
+                    animationSpec = PeaceMotionTokens.EffectsStandard,
                     label = "skipButtonAlpha",
                 )
-                var fabClickCount by remember(answerNavigationState) { mutableIntStateOf(0) }
-                LaunchedEffect(answerNavigationState, fabClickCount) {
-                    if (fabClickCount > 0) {
-                        delay(350)
-                        if (fabClickCount >= 2) {
-                            isImmersiveMode = !isImmersiveMode
-                        } else {
-                            if (showSkipButton) {
-                                answerNavigationState.navigateToNext()
-                            }
-                        }
-                        fabClickCount = 0
-                    }
-                }
                 val skipButtonVisible by remember { derivedStateOf { skipButtonAlpha > 0f } }
                 if (showReaderFloatingControls && skipButtonVisible) {
                     val miuix = settingSkinIsMiuix()
                     Box(Modifier.matchParentSize().padding(floatingInsets)) {
                         DraggableRefreshButton(
                             modifier = Modifier.graphicsLayer { alpha = skipButtonAlpha * controlsAlpha },
-                            onClick = { fabClickCount++ },
+                            onClick = {
+                                if (showSkipButton) {
+                                    answerNavigationState.navigateToNext(
+                                        horizontal = preferences.answerSwitchMode == "horizontal",
+                                    )
+                                }
+                            },
                             preferenceName = "buttonSkipAnswer",
                             initiallyOnLeft = direction == LayoutDirection.Rtl,
                             shape = if (miuix) CircleShape else null,

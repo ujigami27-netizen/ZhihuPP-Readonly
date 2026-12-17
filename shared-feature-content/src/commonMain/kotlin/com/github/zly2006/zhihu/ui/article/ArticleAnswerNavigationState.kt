@@ -41,6 +41,15 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+/** 回答同栈切换的物理方向，用于驱动 MD3 Shared-Axis-Y / Shared-Axis-X 连续转场。 */
+enum class AnswerSwitchTransition {
+    None,
+    NextVertical,
+    PreviousVertical,
+    NextHorizontal,
+    PreviousHorizontal,
+}
+
 @Stable
 internal class ArticleAnswerNavigationState(
     private val switchState: ArticleAnswerSwitchData?,
@@ -51,6 +60,7 @@ internal class ArticleAnswerNavigationState(
     private val entryId: String?,
     private val coroutineScope: CoroutineScope,
     private val article: Article,
+    private val onInPlaceSwitch: ((Article, AnswerSwitchTransition) -> Unit)? = null,
 ) {
     private val accountClient = environment.accountClient
     var navigatingToNextAnswer by mutableStateOf(false)
@@ -74,14 +84,15 @@ internal class ArticleAnswerNavigationState(
         coroutineScope.launch { viewModel.recordCachedVisit(environment) }
     }
 
-    fun navigateToPrevious() {
+    fun navigateToPrevious(horizontal: Boolean = false) {
         if (!isCurrentVisit()) return
         val answerNavigator = answerNavigator ?: return
+        val transition = if (horizontal) AnswerSwitchTransition.PreviousHorizontal else AnswerSwitchTransition.PreviousVertical
         answerNavigator.pushAnswer(viewModel.toCachedContent(sourceLabel = answerNavigator.sourceName))
 
         val previous = answerNavigator.goToPrevious()
         if (previous != null) {
-            switchTo(answerNavigator, previous.article, previous)
+            switchTo(answerNavigator, previous.article, previous, transition)
             return
         }
 
@@ -89,7 +100,7 @@ internal class ArticleAnswerNavigationState(
             try {
                 val loaded = answerNavigator.loadPrevious() ?: return@launch
                 ensureActive()
-                switchTo(answerNavigator, loaded.article, loaded)
+                switchTo(answerNavigator, loaded.article, loaded, transition)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -98,14 +109,15 @@ internal class ArticleAnswerNavigationState(
         }
     }
 
-    fun navigateToNext() {
+    fun navigateToNext(horizontal: Boolean = false) {
         if (navigatingToNextAnswer || !isCurrentVisit()) return
         val answerNavigator = answerNavigator ?: return
+        val transition = if (horizontal) AnswerSwitchTransition.NextHorizontal else AnswerSwitchTransition.NextVertical
         answerNavigator.pushAnswer(viewModel.toCachedContent(sourceLabel = answerNavigator.sourceName))
 
         val historyNext = answerNavigator.goToNext()
         if (historyNext != null) {
-            switchTo(answerNavigator, historyNext.article, historyNext)
+            switchTo(answerNavigator, historyNext.article, historyNext, transition)
             return
         }
 
@@ -115,7 +127,7 @@ internal class ArticleAnswerNavigationState(
             try {
                 val next = answerNavigator.loadNext() ?: return@launch
                 ensureActive()
-                switchTo(answerNavigator, next, prefetched)
+                switchTo(answerNavigator, next, prefetched, transition)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -131,7 +143,12 @@ internal class ArticleAnswerNavigationState(
         coroutineScope.isActive &&
         (navHost == null || entryId == null || navHost.topEntryId == entryId)
 
-    private fun switchTo(source: AnswerNavigator, target: Article, cached: CachedAnswerContent?) {
+    private fun switchTo(
+        source: AnswerNavigator,
+        target: Article,
+        cached: CachedAnswerContent?,
+        transition: AnswerSwitchTransition,
+    ) {
         val state = switchState ?: return
         if (!isCurrentVisit() || state.navigator !== source) return
         state.navigatingFromAnswerSwitch = true
@@ -139,7 +156,12 @@ internal class ArticleAnswerNavigationState(
         val destination = target.withReadingQueueSource(article.readingQueueSourceId)
         val top = navHost?.top
         if (top is Article && top.type == ArticleType.Answer) {
-            navigator.onReplace(destination)
+            val inPlace = onInPlaceSwitch
+            if (inPlace != null && destination is Article) {
+                inPlace(destination, transition)
+            } else {
+                navigator.onReplace(destination)
+            }
         } else {
             navigator.onNavigate(destination)
         }
@@ -155,9 +177,10 @@ internal fun rememberArticleAnswerNavigationState(
     navHost: AppNavHost?,
     entryId: String?,
     article: Article,
+    onInPlaceSwitch: ((Article, AnswerSwitchTransition) -> Unit)? = null,
 ): ArticleAnswerNavigationState {
     val coroutineScope = rememberAccountCoroutineScope()
-    return remember(switchState, environment, viewModel, navigator, navHost, entryId, coroutineScope, article.readingQueueSourceId) {
+    return remember(switchState, environment, viewModel, navigator, navHost, entryId, coroutineScope, article.readingQueueSourceId, onInPlaceSwitch) {
         ArticleAnswerNavigationState(
             switchState = switchState,
             environment = environment,
@@ -167,6 +190,7 @@ internal fun rememberArticleAnswerNavigationState(
             entryId = entryId,
             coroutineScope = coroutineScope,
             article = article,
+            onInPlaceSwitch = onInPlaceSwitch,
         )
     }
 }

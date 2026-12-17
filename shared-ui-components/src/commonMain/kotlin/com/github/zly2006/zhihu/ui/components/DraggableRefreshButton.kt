@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +59,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.zly2006.zhihu.i18n.WidgetsStrings
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import com.github.zly2006.zhihu.platform.SettingValue
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.ui.rememberObservedSetting
@@ -284,7 +284,7 @@ fun DraggableFloatingPlacement(
                             val target = currentPosition(bounds)
                             if (animateSnap && dropped != null && dropped != target) {
                                 snap = scope.launch {
-                                    animate(0f, 1f, animationSpec = tween(300)) { fraction, _ ->
+                                    animate(0f, 1f, animationSpec = PeaceMotionTokens.SpatialStandard) { fraction, _ ->
                                         dragOffset = lerp(dropped, target, fraction)
                                     }
                                     dragOffset = null
