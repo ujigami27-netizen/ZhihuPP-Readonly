@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FloatSpringSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.PathEasing
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import top.yukonga.miuix.kmp.nav.runtime.NavChange
 import top.yukonga.miuix.kmp.nav.transition.NavMotion
 import top.yukonga.miuix.kmp.nav.transition.NavRole
@@ -50,7 +50,7 @@ private val WindowSlide = 96.dp
 private val BackPageCornerRadius = 24.dp
 private val BackPageShape = RoundedCornerShape(BackPageCornerRadius)
 private val BackGestureEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
-private val BackReleaseSpring = FloatSpringSpec(dampingRatio = 0.75f, stiffness = 200f)
+private val BackReleaseSpring = PeaceMotionTokens.NavBackRelease
 
 // @interpolator/fast_out_extra_slow_in 和 Shell EMPHASIZED 是同一条路径。
 // 不在类加载时创建 Path，离屏宿主到绘制前才注册图形实现。

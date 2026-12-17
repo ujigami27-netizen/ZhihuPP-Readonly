@@ -155,8 +155,8 @@ internal fun CommentItem(
         actions = {
             CommentItemActions(
                 id = commentData.id,
-                onDelete = onDelete?.takeUnless { readOnly },
-                deleteEnabled = !readOnly,
+                onDelete = onDelete,
+                deleteEnabled = onDelete != null,
                 onReport = if (!readOnly) ({ openWebUrl(reportUrl(commentData.id, "comment")) }) else null,
                 isLiked = isLiked,
                 likeCount = likeCount,

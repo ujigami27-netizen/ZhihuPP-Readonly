@@ -18,9 +18,6 @@
 package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -72,6 +69,7 @@ import com.github.zly2006.zhihu.i18n.CommentsStrings
 import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.CommentNavigationHandoff
 import com.github.zly2006.zhihu.navigation.NavDestination
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
@@ -111,7 +109,7 @@ private fun CommentDialogSheet(
     LaunchedEffect(progress) {
         if (!entered) {
             entered = true
-            progress.animateTo(1f, tween(durationMillis = 260, easing = FastOutSlowInEasing))
+            progress.animateTo(1f, PeaceMotionTokens.SpatialStandard)
         }
     }
     val handleDismiss: () -> Unit = {
@@ -119,7 +117,7 @@ private fun CommentDialogSheet(
             emojiPickerState.value = false
         } else if (dismissJob?.isActive != true) {
             dismissJob = scope.launch {
-                progress.animateTo(0f, tween(durationMillis = 200, easing = FastOutLinearInEasing))
+                progress.animateTo(0f, PeaceMotionTokens.SpatialFast)
                 latestOnDismiss()
             }
         }

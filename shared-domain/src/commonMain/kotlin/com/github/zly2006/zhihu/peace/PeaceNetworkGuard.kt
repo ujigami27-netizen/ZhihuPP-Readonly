@@ -126,6 +126,11 @@ object PeaceNetworkGuard {
             return true
         }
 
+        // 7. 止损原则（参考 PiliPeace 只读准则）：允许删除本人历史评论以止损，严禁新增/修改/点赞/举报
+        if (method == HttpMethod.Delete && path.startsWith("/api/v4/comment_v5/comment/")) {
+            return true
+        }
+
         return false
     }
 }

@@ -69,4 +69,14 @@ class PeaceNetworkGuardTest {
             PeaceNetworkGuard.checkRequestAllowed("https://api.redenmc.com/api/zhihu/notifications", HttpMethod.Get)
         }
     }
+
+    @Test
+    fun allowsStopLossOwnCommentDeleteAndBlocksProfileAndAigcWrites() {
+        PeaceReadOnlyPolicy.relock()
+        // 止损原则：允许删除本人历史评论，但仍禁止发新评论、修改个人公开资料或向第三方 AIGC 服务上报
+        assertTrue(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/comment_v5/comment/987654", HttpMethod.Delete))
+        assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/comment_v5/comment/987654", HttpMethod.Post))
+        assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://www.zhihu.com/api/v4/me", HttpMethod.Put))
+        assertFalse(PeaceNetworkGuard.isMutationAllowedWhenLocked("https://aigc-vote.ai.fintechedu.cn/v1/read-events:batch", HttpMethod.Post))
+    }
 }

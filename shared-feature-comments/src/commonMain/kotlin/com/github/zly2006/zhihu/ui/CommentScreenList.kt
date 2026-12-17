@@ -155,7 +155,7 @@ internal fun CommentScreenList(
                                         fadeOutSpec = spring(stiffness = Spring.StiffnessMediumLow),
                                         placementSpec = spring(
                                             stiffness = Spring.StiffnessMediumLow,
-                                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                                            dampingRatio = 0.9f,
                                         ),
                                     ),
                                 ) {
@@ -207,7 +207,7 @@ internal fun CommentScreenList(
                                         fadeOutSpec = spring(stiffness = Spring.StiffnessMediumLow),
                                         placementSpec = spring(
                                             stiffness = Spring.StiffnessMediumLow,
-                                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                                            dampingRatio = 0.9f,
                                         ),
                                     ),
                             )

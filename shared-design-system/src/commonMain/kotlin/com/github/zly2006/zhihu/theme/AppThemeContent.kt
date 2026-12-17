@@ -18,15 +18,19 @@
 package com.github.zly2006.zhihu.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import com.github.zly2006.zhihu.peace.withPeaceEditorialSurfaces
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.rememberDynamicColorScheme
 
 /** 为内容子树提供完整主题，不订阅设置或更改宿主系统栏。 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppThemeContent(theme: AppTheme, content: @Composable () -> Unit) {
     val preferences = theme.snapshot
@@ -45,9 +49,9 @@ fun AppThemeContent(theme: AppTheme, content: @Composable () -> Unit) {
         style = paletteStyle.toMaterialKolor(),
         specVersion = paletteStyle.effectiveColorSpec(colorSpec).toMaterialKolor(),
     )
-    val baseColorScheme = generatedColorScheme.withAmoledSurfaces(
-        enabled = amoledTheme && darkTheme,
-    )
+    val baseColorScheme = generatedColorScheme
+        .withPeaceEditorialSurfaces(darkTheme = darkTheme, amoledTheme = amoledTheme && darkTheme)
+        .withAmoledSurfaces(enabled = amoledTheme && darkTheme)
 
     ThemeSkinHost(
         darkTheme = darkTheme,
@@ -62,7 +66,12 @@ fun AppThemeContent(theme: AppTheme, content: @Composable () -> Unit) {
             LocalMiuixStyle provides preferences.miuixStyle,
         ) {
             MaterialExpressiveTheme(
-                colorScheme = colorScheme.withAmoledSurfaces(amoledTheme && darkTheme),
+                colorScheme = if (themeStyle == ThemeStyle.MIUIX) {
+                    colorScheme.withAmoledSurfaces(amoledTheme && darkTheme)
+                } else {
+                    colorScheme.withPeaceEditorialSurfaces(darkTheme = darkTheme, amoledTheme = amoledTheme && darkTheme)
+                },
+                motionScheme = MotionScheme.standard(),
                 typography = typography,
             ) {
                 MiuixSkinIndication(enabled = themeStyle == ThemeStyle.MIUIX, content = content)

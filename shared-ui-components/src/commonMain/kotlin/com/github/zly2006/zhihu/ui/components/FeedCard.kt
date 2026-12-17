@@ -17,12 +17,14 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -259,7 +261,8 @@ fun FeedItemSurface(
     } else {
         horizontalPadding
     }
-    val outline = if (cards) CardDefaults.shape else RectangleShape
+    val cardShape = RoundedCornerShape(AppDimens.CardCornerRadius)
+    val outline = if (cards) cardShape else RectangleShape
     val clickModifier = if ((onClick != null || onLongClick != null) && (!cards || !isMiuix)) {
         Modifier.clip(outline).combinedClickable(
             interactionSource = null,
@@ -337,5 +340,12 @@ fun FeedItemSurface(
             }
         }
     }
-    Card(modifier = cardModifier.then(clickModifier), colors = colors, elevation = elevation, content = cardBody)
+    Card(
+        modifier = cardModifier.then(clickModifier),
+        shape = cardShape,
+        colors = colors,
+        elevation = elevation,
+        border = BorderStroke(AppDimens.Hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        content = cardBody,
+    )
 }

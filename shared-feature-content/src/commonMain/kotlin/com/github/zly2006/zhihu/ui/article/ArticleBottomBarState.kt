@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui.article
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
 
@@ -113,7 +113,7 @@ internal fun rememberArticleBottomBarState(
             if (target != state.offset.value) {
                 try {
                     state.isSnapping = true
-                    state.offset.animateTo(target, tween(150))
+                    state.offset.animateTo(target, PeaceMotionTokens.SpatialFast)
                 } finally {
                     state.isSnapping = false
                 }

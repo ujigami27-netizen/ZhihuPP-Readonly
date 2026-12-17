@@ -159,8 +159,8 @@ internal fun SwipeToReplyContainer(
                             offsetX.animateTo(
                                 targetValue = 0f,
                                 animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                    stiffness = Spring.StiffnessLow,
+                                    dampingRatio = 0.9f,
+                                    stiffness = 450f,
                                 ),
                             )
                             hasVibrated = false

@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui.article
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +29,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import com.github.zly2006.zhihu.peace.PeaceMotionTokens
 import kotlinx.coroutines.flow.collectLatest
 
 @Stable
@@ -80,7 +80,7 @@ internal fun rememberArticleTopBarState(
             if (target != state.hiddenFraction.value) {
                 try {
                     state.isSnapping = true
-                    state.hiddenFraction.animateTo(target, tween(150))
+                    state.hiddenFraction.animateTo(target, PeaceMotionTokens.SpatialFast)
                 } finally {
                     state.isSnapping = false
                 }

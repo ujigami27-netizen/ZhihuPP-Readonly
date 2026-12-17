@@ -482,7 +482,7 @@ internal class AnswerOverscrollState(
                 animate(
                     offset,
                     0f,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 450f),
                 ) { v, _ -> value = v }
             }
         } else {
